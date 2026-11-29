@@ -243,7 +243,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
   </nav>
   <main id="main">
     <div id="top"><button id="burger" aria-label="menu">☰</button><span class="h" id="topH">#</span><span class="t" id="topT"></span><span id="owner" style="color:#f0b232;font-size:13px;font-weight:600;white-space:nowrap;margin-left:6px"></span><span id="here" style="color:var(--sub);font-size:13px;font-weight:600;white-space:nowrap"></span><button id="gtb" aria-label="translate" title="Google 번역">🌐</button><button id="vbtn"></button><button id="more" aria-label="menu">⋯</button>
-      <div id="menu" hidden><button id="delRoom" hidden></button><button id="pushB"></button><button id="installB"></button><button id="soundB"></button><button id="bell"></button><button id="leaveRoom" hidden></button><a href="./" id="homeL"></a><small id="verL" style="color:var(--sub);font-size:11px;padding:6px 10px">판 11-29a</small></div></div>
+      <div id="menu" hidden><button id="delRoom" hidden></button><button id="pushB"></button><button id="installB"></button><button id="soundB"></button><button id="bell"></button><button id="leaveRoom" hidden></button><a href="./" id="homeL"></a><small id="verL" style="color:var(--sub);font-size:11px;padding:6px 10px">판 11-29b</small></div></div>
     <div id="gtp" hidden>
       <div class="gtrow"><textarea id="gtIn" rows="2" placeholder="번역할 글"></textarea>
         <div class="gtside"><select id="gtTl"><option value="zh-TW">→ 中文(台灣)</option><option value="ko">→ 한국어</option><option value="en">→ English</option><option value="ja">→ 日本語</option></select>
@@ -665,9 +665,13 @@ function addMsg(id, m) {
   if (m && m.ts && m.u !== uid) { const lag = (Date.now() + SRV_OFF - m.ts) / 1000; if (lag >= 0 && lag < 120) { ARV.push(lag.toFixed(1) + "s"); if (ARV.length > 8) ARV.shift(); } }
   if (m.k === "j" || m.k === "l") return sysMsg(id, m);
   if (m.s) return;   // 옛 판(11-09)이 음성 말을 채팅 글로도 올린 것 — 음성 말은 음성 칸에만(11-12)
+  // 11-29 글을 지우면 「최근 300개」 창에 그보다 오래된 글 하나가 새로 들어온다 → 맨 아래에 날짜 줄과 함께 튀어나오던 것.
+  //   화면에 보이는 가장 오래된 글보다 앞선 글은 그리지 않는다(처음 열 때는 오래된 순서로 오므로 걸리지 않음)
+  const old0 = log.querySelector(".msg[data-ts]");
+  if (old0 && m.ts && m.ts < +old0.dataset.ts) return;
   const e = $("empty"); if (e) e.remove();
   const stick = nearBottom(), mine = m.u === uid, ts = m.ts || Date.now();
-  if (!lastMsg || dayKey(lastMsg.ts) !== dayKey(ts)) {
+  if (!(lastMsg && ts < lastMsg.ts) && (!lastMsg || dayKey(lastMsg.ts) !== dayKey(ts))) {   // 늦게 온 글(시간 자리에 끼움)은 날짜 줄을 새로 달지 않는다
     const dd = document.createElement("div"); dd.className = "day";
     dd.textContent = dayKey(ts) === dayKey(Date.now()) ? t("today") : new Date(ts).toLocaleDateString(); log.appendChild(dd); lastMsg = null;
   }
