@@ -243,7 +243,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
   </nav>
   <main id="main">
     <div id="top"><button id="burger" aria-label="menu">☰</button><span class="h" id="topH">#</span><span class="t" id="topT"></span><span id="owner" style="color:#f0b232;font-size:13px;font-weight:600;white-space:nowrap;margin-left:6px"></span><span id="here" style="color:var(--sub);font-size:13px;font-weight:600;white-space:nowrap"></span><button id="gtb" aria-label="translate" title="Google 번역">🌐</button><button id="vbtn"></button><button id="more" aria-label="menu">⋯</button>
-      <div id="menu" hidden><button id="delRoom" hidden></button><button id="pushB"></button><button id="installB"></button><button id="soundB"></button><button id="bell"></button><button id="leaveRoom" hidden></button><a href="./" id="homeL"></a><small id="verL" style="color:var(--sub);font-size:11px;padding:6px 10px">판 11-29b</small></div></div>
+      <div id="menu" hidden><button id="delRoom" hidden></button><button id="pushB"></button><button id="installB"></button><button id="soundB"></button><button id="bell"></button><button id="leaveRoom" hidden></button><a href="./" id="homeL"></a><small id="verL" style="color:var(--sub);font-size:11px;padding:6px 10px">판 11-29c</small></div></div>
     <div id="gtp" hidden>
       <div class="gtrow"><textarea id="gtIn" rows="2" placeholder="번역할 글"></textarea>
         <div class="gtside"><select id="gtTl"><option value="zh-TW">→ 中文(台灣)</option><option value="ko">→ 한국어</option><option value="en">→ English</option><option value="ja">→ 日本語</option></select>
@@ -615,7 +615,7 @@ const DEL_T = {ko: "{0}님이 글을 삭제했어요", "zh-TW": "{0} 刪除了�
 function rmMsg(s) {
   const el = document.getElementById("m_" + s.key); if (!el) return;
   const nx = el.nextElementSibling; if (nx && nx.classList.contains("msg")) nx.classList.remove("cont");
-  const note = document.createElement("div"); note.className = "sys out del"; note.dataset.ts = el.dataset.ts;
+  const note = document.createElement("div"); note.className = "sys out del"; note.dataset.ts = el.dataset.ts; note.dataset.u = el.dataset.u || "";
   note.textContent = "🗑 " + (DEL_T[me.l] || DEL_T.ko).replace("{0}", el.dataset.n || "?");
   el.replaceWith(note);
   if (lastMsg && String(lastMsg.ts) === String(el.dataset.ts)) lastMsg = {u: "", n: "", ts: +el.dataset.ts};   // 다음 글은 묶지 않는다
@@ -664,6 +664,11 @@ function addMsg(id, m) {
   if (!m || document.getElementById("m_" + id)) return;
   if (m && m.ts && m.u !== uid) { const lag = (Date.now() + SRV_OFF - m.ts) / 1000; if (lag >= 0 && lag < 120) { ARV.push(lag.toFixed(1) + "s"); if (ARV.length > 8) ARV.shift(); } }
   if (m.k === "j" || m.k === "l") return sysMsg(id, m);
+  if (m.k === "d") {
+    const here = [...log.querySelectorAll(".sys.del:not([id])")].find(x => x.dataset.u === (m.u || "") && Math.abs(+x.dataset.ts - (m.ts || Date.now())) < 180e3);
+    if (here) { here.id = "m_" + id; return; }
+    return sysMsg(id, m);
+  }
   if (m.s) return;   // 옛 판(11-09)이 음성 말을 채팅 글로도 올린 것 — 음성 말은 음성 칸에만(11-12)
   // 11-29 글을 지우면 「최근 300개」 창에 그보다 오래된 글 하나가 새로 들어온다 → 맨 아래에 날짜 줄과 함께 튀어나오던 것.
   //   화면에 보이는 가장 오래된 글보다 앞선 글은 그리지 않는다(처음 열 때는 오래된 순서로 오므로 걸리지 않음)
@@ -880,8 +885,8 @@ function send() {
 function sysMsg(id, m) {
   const em = $("empty"); if (em) em.remove();
   const stick = nearBottom(), ts = m.ts || Date.now(), out = m.k === "l";
-  const d = document.createElement("div"); d.className = "sys" + (out ? " out" : ""); d.id = "m_" + id; d.dataset.ts = ts;
-  d.textContent = fm(t(out ? "left" : "joined"), m.n || "?");
+  const dl = m.k === "d", d = document.createElement("div"); d.className = "sys" + (out || dl ? " out" : "") + (dl ? " del" : ""); d.id = "m_" + id; d.dataset.ts = ts; d.dataset.u = m.u || "";
+  d.textContent = dl ? "🗑 " + (DEL_T[me.l] || DEL_T.ko).replace("{0}", m.n || "?") : fm(t(out ? "left" : "joined"), m.n || "?");
   const nx = [...log.querySelectorAll(".msg,.sys[data-ts]")].find(x => +x.dataset.ts > ts);
   if (nx) { log.insertBefore(d, nx); if (nx.classList.contains("cont")) nx.classList.remove("cont"); }
   else {
@@ -1117,6 +1122,7 @@ $("log").addEventListener("click", async e => {
     if (d.dataset.i) await db.ref("rooms/" + cur.key + "/img/" + id).remove();
     if (d.dataset.v) await db.ref("rooms/" + cur.key + "/audio/" + id).remove();
     await curRef.child(id).remove();
+    curRef.push(withA({n: me.n, l: me.l, t: "🗑", k: "d", u: uid, ts: firebase.database.ServerValue.TIMESTAMP})).catch(() => {});   // 11-29 삭제 안내를 남김
   } catch (x) { alert(t("mdelNo")); }
 });
 
