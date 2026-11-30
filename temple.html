@@ -164,6 +164,7 @@ h1{font-size:22px;margin:6px 0 2px;color:var(--gold);letter-spacing:4px}
       <!-- 촛불 --><g stroke="#1a120c" stroke-width="1.5"><ellipse cx="141.5" cy="160.7" rx="7" ry="3" fill="#b98a2a"/><path d="M137.5 159.7 V142.7 Q141.5 140.2 145.5 142.7 V159.7 Q141.5 162.2 137.5 159.7 Z" fill="#f3e6c8"/><path d="M142.0 141.7 V160.7 Q144.5 160.7 145.5 159.7 V142.7 Z" fill="#cdb98c" stroke="none"/><path class="flame" d="M141.5 129.7 q-5 7 0 12 q5 -5 0 -12" fill="#f0b23a" style="transform-origin:141.5px 141.7px"/></g><g stroke="#1a120c" stroke-width="1.5"><ellipse cx="291.6" cy="200.9" rx="7" ry="3" fill="#b98a2a"/><path d="M287.6 199.9 V182.9 Q291.6 180.4 295.6 182.9 V199.9 Q291.6 202.4 287.6 199.9 Z" fill="#f3e6c8"/><path d="M292.1 181.9 V200.9 Q294.6 200.9 295.6 199.9 V182.9 Z" fill="#cdb98c" stroke="none"/><path class="flame" d="M291.6 169.9 q-5 7 0 12 q5 -5 0 -12" fill="#f0b23a" style="transform-origin:291.6px 181.9px"/></g>
       <!-- 향로와 연기 --><g stroke="#1a120c" stroke-width="1.6"><path d="M203.0 173.2 Q203.0 184.2 214.0 184.2 Q225.0 184.2 225.0 173.2 Z" fill="#4a4a4a"/><path d="M216.0 173.2 Q219.0 183.2 214.0 184.2 Q225.0 184.2 225.0 173.2 Z" fill="#2f2f2f" stroke="none"/><ellipse cx="214.0" cy="173.2" rx="11" ry="3.6" fill="#6b5a44"/><line x1="214.0" y1="173.2" x2="214.0" y2="157.2" stroke="#7a3a28"/></g><path class="smoke" d="M214.0 155.2 q-6 -8 0 -16 q6 -8 0 -16" stroke="#cbb98f" stroke-width="1.5" fill="none"/>
       <!-- 방석 · 염주 108알 · 절하는 사람들 — 머리 위에 닉네임 -->
+      <g id="altarC"></g>
       <g id="monk"></g>
       <g id="mats"></g>
       <g id="beads"></g>
@@ -455,6 +456,21 @@ const MSLOT = i => { const t = Math.floor(i / 6), j = i % 6; return {x: -2 + t *
 const mkReach = i => { const o = MSLOT(i); return {cx: 6, cy: 214, sx: 1, sy: 233, bx: -6, by: 245, hx: -4, hy: 257, kx: 15, ky: 282, ax: -15, ay: 285, wx: 9, wy: 250, ex: 4, ey: 252, wx2: o.x + 1, wy2: o.y - 3, ex2: (1 + o.x) / 2, ey2: (233 + o.y) / 2 + 6, wd2: o.d, ha: -10, hd: 0, fist: 1, item: "", itemL: "candle"}; };
 const MONK = {n: -1, target: 0, pose: MK.up, busy: false, lit: 3, jobs: [], pos: null, gone: false};
 const mkMix = (a, b, t) => { const o = {}; for (const k in b) o[k] = typeof b[k] === "number" ? (a[k] ?? b[k]) + (b[k] - (a[k] ?? b[k])) * t : (t < .5 && k in a ? a[k] : b[k]); return o; };
+// 12-01 제단 초: 모두가 108배를 마친 누적 횟수만큼 제단 위에 한 자루씩(최대 100) — 앞줄부터 25자루씩 네 줄
+const ALT = {F: [120, 163], U: [172.9, 46.4], V: [43.7, -23.4]}, CMAX = 100;
+const CSLOT = i => { const row = Math.floor(i / 25), k = i % 25, a = .04 + k * .038, bb = .08 + row * .1; return [ALT.F[0] + ALT.U[0] * a + ALT.V[0] * bb, ALT.F[1] + ALT.U[1] * a + ALT.V[1] * bb]; };
+function altarDraw() {
+  const g = $("altarC"); if (!g) return;
+  const f = v => v.toFixed(1), I = "#1a120c", shown = Math.min(CMAX, Math.max(0, MONK.n));
+  let h = "";
+  for (let i = shown - 1; i >= 0; i--) {   // 뒷줄부터(앞줄이 위에 그려지게)
+    const B = CSLOT(i), stg = i === shown - 1 ? MONK.lit : 3;
+    h += '<path d="M' + f(B[0] - 1.8) + " " + f(B[1]) + " V" + f(B[1] - 9) + " H" + f(B[0] + 1.8) + " V" + f(B[1]) + ' Z" fill="#f3e6c8" stroke="' + I + '" stroke-width="1"/>';
+    if (stg === 1) h += '<circle cx="' + f(B[0]) + '" cy="' + f(B[1] - 11) + '" r="1.4" fill="#f0b23a"/>';
+    else if (stg >= 2) { const k = stg === 2 ? .55 : 1; h += '<path class="flame" d="M' + f(B[0]) + " " + f(B[1] - 9 - 8 * k) + " q" + f(-2.6 * k) + " " + f(4 * k) + " 0 " + f(7.4 * k) + " q" + f(2.6 * k) + " " + f(-3 * k) + " 0 " + f(-7.4 * k) + '" fill="#f0b23a" stroke="' + I + '" stroke-width=".7" style="transform-origin:' + f(B[0]) + "px " + f(B[1] - 9) + 'px"/>'; }
+  }
+  g.innerHTML = h;
+}
 function monkDraw() {
   const g = $("monk"); if (!g) return;
   const q = (x, y, d = 0) => [150 + x * FV[0] + d * FU[0], y + x * FV[1] + d * FU[1]], f = v => v.toFixed(1), I = "#1a120c";
@@ -462,22 +478,7 @@ function monkDraw() {
   let h = "";
   // 방석
   h += poly([q(-26, 288, -14), q(10, 288, -14), q(10, 288, 14), q(-26, 288, 14)].map(p => [p[0], p[1] - 3]), "#7a2c1e");
-  // 촛대(나무 세 칸) — 뒤 칸부터
-  for (let t = 0; t < 3; t++) {
-    const x0 = -5 + 9 * t, x1 = 23, y = 288 - 8 * (t + 1), A = (x, yy, d) => q(x, yy, d);
-    h += poly([A(x0, y, -50), A(x1, y, -50), A(x1, y, -20), A(x0, y, -20)], "#8a5a30");   // 윗면
-    h += poly([A(x0, y, -50), A(x0, y, -20), A(x0, 288, -20), A(x0, 288, -50)], "#5e3a1c");   // 앞면(스님 쪽)
-    h += poly([A(x0, y, -20), A(x1, y, -20), A(x1, 288, -20), A(x0, 288, -20)], "#47290f");   // 옆면
-  }
-  const shown = Math.max(0, MONK.n);
-  const order = [...Array(Math.min(shown, 18)).keys()].sort((a, b) => MSLOT(b).x - MSLOT(a).x || MSLOT(a).d - MSLOT(b).d);
-  for (const i of order) {
-    const o = MSLOT(i), B = q(o.x + 3, o.y, o.d), stg = i === shown - 1 ? MONK.lit : 3;
-    h += '<path d="M' + f(B[0] - 2.4) + " " + f(B[1]) + " V" + f(B[1] - 13) + " H" + f(B[0] + 2.4) + " V" + f(B[1]) + ' Z" fill="#f3e6c8" stroke="' + I + '" stroke-width="1.4"/>';
-    if (stg === 1) h += '<circle cx="' + f(B[0]) + '" cy="' + f(B[1] - 16) + '" r="1.8" fill="#f0b23a" stroke="' + I + '" stroke-width=".8"/>';
-    else if (stg >= 2) { const k = stg === 2 ? .55 : 1; h += '<path class="flame" d="M' + f(B[0]) + " " + f(B[1] - 13 - 11 * k) + " q" + f(-3.6 * k) + " " + f(5.5 * k) + " 0 " + f(10 * k) + " q" + f(3.6 * k) + " " + f(-4.2 * k) + " 0 " + f(-10 * k) + '" fill="#f0b23a" stroke="' + I + '" stroke-width="1" style="transform-origin:' + f(B[0]) + "px " + f(B[1] - 13) + 'px"/>'; }
-  }
-  if (shown > 18) { const T = q(50, 262, 0); h += '<text x="' + f(T[0]) + '" y="' + f(T[1]) + '" text-anchor="middle" font-size="13" font-weight="800" fill="#ffd76a" stroke="' + I + '" stroke-width="4" paint-order="stroke">+' + (shown - 18) + "</text>"; }
+  altarDraw();
   // 목탁(스님 앞 바닥)
   const M = q(20, 284, 10);
   h += '<ellipse cx="' + f(M[0]) + '" cy="' + f(M[1]) + '" rx="8" ry="5.6" fill="#9a5426" stroke="' + I + '" stroke-width="1.8"/><path d="M' + f(M[0] - 4.5) + " " + f(M[1] + .5) + " Q" + f(M[0]) + " " + f(M[1] + 2.6) + " " + f(M[0] + 4.5) + " " + f(M[1] + .5) + '" fill="none" stroke="' + I + '" stroke-width="1.6"/><circle cx="' + f(M[0] + 3.4) + '" cy="' + f(M[1] - 1.8) + '" r="1" fill="' + I + '"/>';
@@ -496,7 +497,7 @@ async function monkCandle() {
   await mkTo(MK.dip, 170);   // 일어서기 전에 살짝 웅크림
   await mkTo(MK.rise, 500, 160);   // 무릎으로 일어서며 초를 든다
   const i = Math.max(0, MONK.n);
-  await mkTo(mkReach(i), 500, 220);   // 촛대로 손을 뻗어
+  await mkTo(mkReach(17), 500, 220);   // 제단 쪽으로 손을 뻗어   // 촛대로 손을 뻗어
   MONK.lit = 0; MONK.n = i + 1; MONK.pose = Object.assign({}, MONK.pose, {item: "", itemL: ""}); monkDraw(); await wait(250);   // 놓고
   for (const st of [1, 2, 3]) { MONK.lit = st; monkDraw(); await wait(170); }   // 불이 붙는다
   await mkTo(MK.pray, 420, 160);   // 합장
@@ -514,7 +515,8 @@ async function monkLoop() {
 }
 function monkSet(c) {   // c = 오늘 108배를 마친 횟수
   c = Math.max(0, +c || 0);
-  if (MONK.n < 0 || c < MONK.n) { MONK.n = c; MONK.target = c; MONK.lit = 3; monkDraw(); return; }   // 처음 · 날이 바뀜: 그냥 그 수만큼
+  c = Math.min(CMAX, c);
+  if (MONK.n < 0 || c < MONK.n) { MONK.n = c; MONK.target = c; MONK.lit = 3; monkDraw(); return; }   // 처음: 그냥 그 수만큼
   MONK.target = Math.max(MONK.target, c);
 }
 monkDraw(); monkLoop();
@@ -751,7 +753,8 @@ async function together() {
       WSEEN = new Set(Object.keys(v));
     });
     DB.ref("pray/day/" + today()).on("value", s => { all = s.val() || 0; show(); });
-    DB.ref("pray/done/" + today()).on("value", s => { done = s.val() || 0; show(); monkSet(done); });
+    DB.ref("pray/done/" + today()).on("value", s => { done = s.val() || 0; show(); });
+    DB.ref("pray/done").on("value", s => { const v = s.val() || {}; monkSet(Object.values(v).reduce((a, n) => a + (+n || 0), 0)); });   // 12-01 모든 접속자 · 모든 날 누적
   } catch (e) { DB = null; $("live").textContent = ""; if (AV.me.slot == null) seated(3); }
 }
 const esc = t => String(t || "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
