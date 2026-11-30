@@ -1068,7 +1068,7 @@ let BAD_ID = 0, BAD = [], KVK_WEB = [];
 // KvK 시즌: 참여 시간 설문 · 집결 편성 · 배치도는 시즌마다 따로, 병사 정보는 공통. 시트 기록은 지우지 않고 저장 시각으로 나눈다
 // 새 시즌 = 줄 하나 추가 (from = 그 시즌이 시작된 한국 시각, 앞 시즌은 거기까지)
 const KST = 9 * 3600 * 1000;
-const SEASONS = [{n: 1, opp: 629, from: 0}, {n: 2, opp: 707, from: Date.UTC(2026, 10, 2) - KST}];
+const SEASONS = [{n: 1, opp: 629, from: 0}, {n: 2, opp: 707, from: Date.UTC(2026, 10, 2) - KST}, {n: 3, opp: 703, from: Date.UTC(2026, 10, 30) - KST}];   // 11-30 시즌 3 vs 703
 let SEASON = SEASONS[SEASONS.length - 1].n;
 const seasonOf = () => SEASONS.find(x => x.n === SEASON);
 const seasonOld = () => SEASON !== SEASONS[SEASONS.length - 1].n;
