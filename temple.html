@@ -617,11 +617,12 @@ $("snd").onclick = () => { sound = !sound; store.set("pray_snd", sound ? "1" : "
 // 11-30 언어마다 그 나라 절의 독경(한국어 · 중국어 · 일본어 · 그 밖은 빨리어 — 부처님 말씀의 옛 말)
 const CHANT = {
   ko: {src: "namu.mp3?v=4", t: "JongsouTemple - Seoul South Korea", by: "RTB45", u: "https://freesound.org/s/232411/", lic: "CC BY 4.0", lu: "https://creativecommons.org/licenses/by/4.0/"},
-  zh: {src: "chant_zh.mp3?v=1", t: "Monks Chanting in Jade Buddha Temple, Shanghai", by: "timsc", u: "https://freesound.org/s/186677/", lic: "CC0"},
+  zh: {src: "chant_tw.mp3?v=1", t: "Buddhist Monk Chant / prayer, China (Fuzhou South Shaolin)", by: "mycompasstv", u: "https://freesound.org/s/383167/", lic: "CC0"},   // 대만 화면: 대만과 같은 민난 문화권 푸저우 독경(대만 녹음 무료 독경은 못 찾음 · 11-30)
+  cn: {src: "chant_zh.mp3?v=1", t: "Monks Chanting in Jade Buddha Temple, Shanghai", by: "timsc", u: "https://freesound.org/s/186677/", lic: "CC0"},
   ja: {src: "chant_ja.mp3?v=1", t: "Chion-in Temple, Kyoto", by: "RTB45", u: "https://freesound.org/s/329630/", lic: "CC BY 4.0", lu: "https://creativecommons.org/licenses/by/4.0/"},
   en: {src: "chant_en.mp3?v=1", t: "Monk Chanting, Chiang Khong, Thailand", by: "marc.om", u: "https://freesound.org/s/806558/", lic: "CC0"}
 };
-function chantKey() { const bl = (navigator.language || "").slice(0, 2).toLowerCase(); return LANG === "ko" || LANG === "zh" ? LANG : bl === "ja" ? "ja" : "en"; }
+function chantKey() { const bl = (navigator.language || "").slice(0, 2).toLowerCase(); return LANG === "ko" ? "ko" : LANG === "zh" ? (/^zh-(cn|sg)|^zh-hans/i.test(navigator.language || "") ? "cn" : "zh") : bl === "ja" ? "ja" : "en"; }
 function setChant() {
   const c = CHANT[chantKey()], a = $("bgm"), cr = $("bgmCredit"); if (!a) return;
   if (!a.src.endsWith(c.src)) { const play = !a.paused; a.src = c.src; if (play) a.play().catch(() => {}); }
