@@ -226,7 +226,7 @@ const L = {
     title: "온라인 백팔배", sub: "마음을 내려놓고, 700서버를 떠나길 바랍니다.", bow: "🙇 절 올리기", autoOn: "자동 절", autoOff: "자동 멈춤", sndOn: "소리 켬", sndOff: "소리 끔", reset: "처음부터", leave: "🚪 나가기", resetQ: "오늘 센 절을 0으로 돌릴까요?", resetDone: "처음부터 다시",
     press: "「절 올리기」를 누르세요", walk: "법당 안으로 걸어 들어갑니다…", start: "방석 앞에 섰습니다 — 절을 시작합니다", unit: "배", nim: " 님",
     m1: "첫 배 — 오늘도 이 자리에 왔습니다", m27: "스물일곱 배 — 숨을 고르세요", m54: "쉰네 배 — 절반을 넘었습니다", m81: "여든한 배 — 조금만 더", m100: "백 배 — 남은 여덟 배", m108: "🙏 백팔배를 마쳤습니다. 마음이 편안하시기를",
-    wish: "말 한마디(기도)", post: "올리기", wished: "기도를 올렸습니다 🙏", wishLocal: "기도를 마음에 담았습니다 🙏", wishFail: "기도를 못 올렸습니다(다시)", noWish: "아직 올린 말이 없습니다", fin: "🏅108배 완성",
+    wish: "말 한마디(기도)", reply: "댓글", post: "올리기", wished: "기도를 올렸습니다 🙏", wishLocal: "기도를 마음에 담았습니다 🙏", wishFail: "기도를 못 올렸습니다(다시)", noWish: "아직 올린 말이 없습니다", fin: "🏅108배 완성",
     full: q => `🙏 법당 방석 8자리가 모두 찼습니다<br>대기 <b>${q}</b>번째 — 자리가 나면 바로 들어갑니다`,
     live: (h, nm, a, d) => `지금 법당에 <b>${h}</b>명${nm}<br>오늘 모두 올린 절 <b>${a}</b>배 · 백팔배 마친 분 <b>${d}</b>`},
   zh: {gate: "線上祈福 · 入場密碼", nick: "暱稱(ID)", pw: "密碼", go: "進入", noNick: "請輸入暱稱", badPw: "密碼錯誤",
@@ -234,7 +234,7 @@ const L = {
     title: "線上一百零八拜", sub: "放下心事,願你離開700伺服器。", bow: "🙇 叩拜", autoOn: "自動叩拜", autoOff: "停止自動", sndOn: "聲音開", sndOff: "聲音關", reset: "重新開始", leave: "🚪 離開", resetQ: "要把今天的拜數歸零嗎?", resetDone: "重新開始",
     press: "請按「叩拜」", walk: "正走進大殿…", start: "已站在蒲團前 — 開始叩拜", unit: "拜", nim: "",
     m1: "第一拜 — 今天也來到這裡了", m27: "第二十七拜 — 調整呼吸", m54: "第五十四拜 — 已過一半", m81: "第八十一拜 — 再加油", m100: "第一百拜 — 還剩八拜", m108: "🙏 一百零八拜圓滿。願你心安",
-    wish: "說一句話(祈願)", post: "送出", wished: "已送出祈願 🙏", wishLocal: "祈願已放在心裡 🙏", wishFail: "送出失敗(請再試)", noWish: "還沒有人留言", fin: "🏅108拜圓滿",
+    wish: "說一句話(祈願)", reply: "留言回覆", post: "送出", wished: "已送出祈願 🙏", wishLocal: "祈願已放在心裡 🙏", wishFail: "送出失敗(請再試)", noWish: "還沒有人留言", fin: "🏅108拜圓滿",
     full: q => `🙏 大殿8個蒲團都滿了<br>排隊第 <b>${q}</b> 位 — 有空位就會進入`,
     live: (h, nm, a, d) => `大殿裡現在 <b>${h}</b> 人${nm}<br>今天大家共拜了 <b>${a}</b> 拜 · 完成108拜 <b>${d}</b> 人`},
   en: {gate: "Online Prayer · Password", nick: "Nickname (ID)", pw: "Password", go: "Enter", noNick: "Please enter a nickname", badPw: "Wrong password",
@@ -242,7 +242,7 @@ const L = {
     title: "Online 108 Bows", sub: "Let your mind rest, and may you leave Server 700.", bow: "🙇 Bow", autoOn: "Auto bow", autoOff: "Stop auto", sndOn: "Sound on", sndOff: "Sound off", reset: "Restart", leave: "🚪 Leave", resetQ: "Reset today's bows to 0?", resetDone: "Starting over",
     press: "Press “Bow”", walk: "Walking into the hall…", start: "Standing at the cushion — bowing begins", unit: " bows", nim: "",
     m1: "First bow — you came here again today", m27: "27 bows — catch your breath", m54: "54 bows — past halfway", m81: "81 bows — almost there", m100: "100 bows — 8 to go", m108: "🙏 108 bows complete. May your heart be at peace",
-    wish: "Say a word (prayer)", post: "Post", wished: "Prayer posted 🙏", wishLocal: "Prayer kept in your heart 🙏", wishFail: "Couldn't post (try again)", noWish: "No words yet", fin: "🏅108 done",
+    wish: "Say a word (prayer)", reply: "Reply", post: "Post", wished: "Prayer posted 🙏", wishLocal: "Prayer kept in your heart 🙏", wishFail: "Couldn't post (try again)", noWish: "No words yet", fin: "🏅108 done",
     full: q => `🙏 All 8 cushions are taken<br>You are <b>#${q}</b> in line — you'll enter when a seat opens`,
     live: (h, nm, a, d) => `In the hall now: <b>${h}</b>${nm}<br>Bows today by everyone: <b>${a}</b> · Finished 108: <b>${d}</b>`}
 };
@@ -262,6 +262,7 @@ function applyLang() {
 document.querySelectorAll(".lang button").forEach(b => b.onclick = () => { LANG = b.dataset.l; store.set("pray_lang", LANG); applyLang(); });
 // 말 한마디는 보는 사람 말로 번역해 밑에 작게(구글 무료 · 같은 말은 기억)
 const TRC = {};
+let CM = {};   // 말 한마디 댓글: 원글 번호 → [댓글]
 async function trTo(text, want) {   // want = 단추로 고른 말(그때는 같은 말이어도 숨기지 않음)
   const tl = want || (LANG === "zh" ? "zh-TW" : LANG), k = tl + "\u0001" + text + (want ? "\u0001b" : "");
   if (k in TRC) return TRC[k];
@@ -526,22 +527,28 @@ async function together() {
     const drawG = () => drawBook();
     // 말 한마디: 왼쪽에 「닉네임 :」, 오른쪽에 한 말
     // 말 한마디: 20줄씩 쪽 넘김
-    let WP = 0; const WSHOW = {};   // 말 한마디마다 단추로 고른 번역 말
+    let WP = 0, WREP = null; const WSHOW = {};   // 말 한마디마다 단추로 고른 번역 말
     const drawW = () => { const WPER = 20, pages = Math.max(1, Math.ceil(W.length / WPER)); WP = Math.min(WP, pages - 1);
       const pb = (k, label, on) => `<button data-wp="${k}" style="font:inherit;font-size:13px;min-width:30px;padding:3px 8px;margin:2px;border-radius:8px;border:1px solid var(--gold);background:${on ? "var(--gold)" : "transparent"};color:${on ? "var(--ink)" : "var(--gold)"};cursor:pointer">${label}</button>`;
       let nav = ""; if (pages > 1) { nav = pb(Math.max(0, WP - 1), "‹"); for (let i = 0; i < pages; i++) nav += pb(i, i + 1, i === WP); nav += pb(Math.min(pages - 1, WP + 1), "›"); }
-      $("wishes").innerHTML = W.slice(WP * WPER, WP * WPER + WPER).map(w => `<div style="display:flex;gap:6px;border-bottom:1px solid #3a2a1c;padding:4px 0;text-align:left"><span style="flex:none;color:var(--gold);font-weight:700">${esc(w.n)} :</span><span style="flex:1;min-width:0;word-break:break-all">${esc(w.m)}<span class="tr" data-m="${esc(w.m)}" style="display:block;color:var(--muted);font-size:13px"></span></span><span style="flex:none;white-space:nowrap">${[["ko", "한"], ["zh-TW", "中"], ["en", "EN"]].map(([l, x]) => `<button class="wtr" data-l="${l}" style="font:inherit;font-size:12px;padding:1px 6px;margin-left:2px;border-radius:6px;border:1px solid var(--gold);background:${WSHOW[w.m] === l ? "var(--gold)" : "transparent"};color:${WSHOW[w.m] === l ? "var(--ink)" : "var(--gold)"};cursor:pointer">${x}</button>`).join("")}</span></div>`).join("") + (nav ? `<div style="text-align:center;margin-top:6px">${nav}</div>` : "") || '<div style="color:var(--muted)">' + t("noWish") + '</div>';
+      const rowW = (w, c) => `<div style="display:flex;gap:6px;${c ? "padding:3px 0 3px 18px;font-size:13px" : "border-top:1px solid #3a2a1c;padding:4px 0"};text-align:left" data-k="${esc(w.k || "")}"><span style="flex:none;color:var(--gold);font-weight:700">${c ? "↳ " : ""}${esc(w.n)} :</span><span style="flex:1;min-width:0;word-break:break-all">${esc(w.m)}<span class="tr" data-m="${esc(w.m)}" style="display:block;color:var(--muted);font-size:13px"></span></span><span style="flex:none;white-space:nowrap">${[["ko", "한"], ["zh-TW", "中"], ["en", "EN"]].map(([l, x]) => `<button class="wtr" data-l="${l}" style="font:inherit;font-size:12px;padding:1px 6px;margin-left:2px;border-radius:6px;border:1px solid var(--gold);background:${WSHOW[w.m] === l ? "var(--gold)" : "transparent"};color:${WSHOW[w.m] === l ? "var(--ink)" : "var(--gold)"};cursor:pointer">${x}</button>`).join("")}${c ? "" : `<button class="wrep" style="font:inherit;font-size:12px;padding:1px 6px;margin-left:2px;border-radius:6px;border:1px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer">💬${(CM[w.k] || []).length || ""}</button>`}</span></div>`;
+      $("wishes").innerHTML = W.slice(WP * WPER, WP * WPER + WPER).map(w => rowW(w, false) + (CM[w.k] || []).map(x => rowW(x, true)).join("") + (WREP === w.k ? `<div style="display:flex;gap:6px;padding:4px 0 6px 18px"><input class="wrin" maxlength="100" style="flex:1;min-width:0;font:inherit;font-size:14px;padding:6px 8px;border-radius:8px;border:1px solid var(--gold);background:#000;color:var(--paper)" placeholder="${esc(t("reply"))}"><button class="wrgo" style="font:inherit;font-size:13px;padding:4px 10px;border-radius:8px;border:1px solid var(--gold);background:var(--gold);color:var(--ink);cursor:pointer">${esc(t("post"))}</button></div>` : "")).join("") + (nav ? `<div style="text-align:center;margin-top:6px">${nav}</div>` : "") || '<div style="color:var(--muted)">' + t("noWish") + '</div>';
       if (!W.length) $("wishes").innerHTML = '<div style="color:var(--muted)">' + t("noWish") + '</div>';
       $("wishes").querySelectorAll("[data-wp]").forEach(b => b.onclick = () => { WP = +b.dataset.wp; drawW(); });
       $("wishes").querySelectorAll(".tr").forEach(async e => { const w = WSHOW[e.dataset.m]; e.textContent = w ? "…" : ""; e.textContent = await trTo(e.dataset.m, w); });
-      $("wishes").querySelectorAll(".wtr").forEach(b => b.onclick = () => { const m = b.closest("div").querySelector(".tr").dataset.m; if (WSHOW[m] === b.dataset.l) delete WSHOW[m]; else WSHOW[m] = b.dataset.l; drawW(); }); };
+      $("wishes").querySelectorAll(".wrep").forEach(b => b.onclick = () => { const k = b.closest("[data-k]").dataset.k; WREP = WREP === k ? null : k; drawW(); const i = $("wishes").querySelector(".wrin"); if (i) i.focus(); });
+      $("wishes").querySelectorAll(".wrin").forEach(i => { const go = async () => { const m = i.value.trim(); if (!m || !DB || !WREP) return; try { await DB.ref("pray/wish").push({n: NICK.slice(0, 20), m: m.slice(0, 100), t: firebase.database.ServerValue.TIMESTAMP, p: WREP}); WREP = null; } catch (e) { $("msg").textContent = t("wishFail"); } }; i.onkeydown = e => { if (e.key === "Enter") go(); }; i.nextElementSibling.onclick = go; });
+      $("wishes").querySelectorAll(".wtr").forEach(b => b.onclick = () => { const m = b.closest("[data-k]").querySelector(".tr").dataset.m; if (WSHOW[m] === b.dataset.l) delete WSHOW[m]; else WSHOW[m] = b.dataset.l; drawW(); }); };
     REDRAW = () => { show(); drawG(); drawW(); };
     DB.ref("pray/fin/" + today()).on("value", s => { FIN = new Set(Object.values(s.val() || {}).map(x => x && x.n).filter(Boolean)); drawG(); drawW(); });
     DB.ref("pray/book").orderByKey().limitToLast(400).on("value", s => { BOOK = s.val() || {}; drawBook(); drawTot(); });
     // 말 한마디: 목록은 바로바로 · 새로 올라온 말은 그 사람 머리 위에 말풍선으로 몇 초(실시간)
     let WSEEN = null;
     DB.ref("pray/wish").limitToLast(400).on("value", s => {
-      const v = s.val() || {}; W = Object.values(v).sort((a, b) => b.t - a.t); drawW();
+      const v = s.val() || {}, all = Object.entries(v).map(([k, w]) => Object.assign({k}, w));
+      W = all.filter(w => !w.p).sort((a, b) => b.t - a.t);
+      CM = {}; all.filter(w => w.p).sort((a, b) => a.t - b.t).forEach(c => (CM[c.p] = CM[c.p] || []).push(c));   // 11-30 댓글(원글 밑에 오래된 순)
+      drawW();
       if (WSEEN) for (const [k, w] of Object.entries(v)) if (!WSEEN.has(k) && w) bubble(w.n, w.m);
       WSEEN = new Set(Object.keys(v));
     });
