@@ -753,8 +753,7 @@ async function together() {
       WSEEN = new Set(Object.keys(v));
     });
     DB.ref("pray/day/" + today()).on("value", s => { all = s.val() || 0; show(); });
-    DB.ref("pray/done/" + today()).on("value", s => { done = s.val() || 0; show(); });
-    DB.ref("pray/done").on("value", s => { const v = s.val() || {}; monkSet(Object.values(v).reduce((a, n) => a + (+n || 0), 0)); });   // 12-01 모든 접속자 · 모든 날 누적
+    DB.ref("pray/done/" + today()).on("value", s => { done = s.val() || 0; show(); monkSet(done); });   // 12-01 오늘 모든 접속자 108배 완성 수 = 제단 초 수
   } catch (e) { DB = null; $("live").textContent = ""; if (AV.me.slot == null) seated(3); }
 }
 const esc = t => String(t || "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
