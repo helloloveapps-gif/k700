@@ -359,6 +359,18 @@ function bowFig(p, self, lk) {
   // 머리(비스듬히 뒤에서): 뒤통수가 크고 뺨 · 귀가 조금
   const c = q(p.cx, p.cy), n = q(p.sx + 1, p.sy - 2), neck = `M${s(n)} L${s(q(p.cx - 1, p.cy + 4))}`;
   const head = st(neck, 11, I) + st(neck, 7.5, SK2) + `<g transform="translate(${s(c)})${FW[0] < 0 ? " scale(-1 1)" : ""} rotate(${(p.ha * .8 - 6).toFixed(0)})" stroke="${I}" stroke-width="1.9"><path d="M2 10 C10 9 13 3 12 -3 L14 0 L12 3 C12 8 8 12 3 12 Z" fill="${SK}"/><path d="M-12 0 C-13 -9 -5 -14 2 -13.5 C9 -13 13 -8 12.5 -4 C10 -5 8 -4 7 -1 C6.5 4 7 8 4 11 C-3 13.5 -11 9 -12 0 Z" fill="${HAIR}"/><ellipse cx="6.5" cy="3" rx="2.1" ry="3.2" fill="${SK2}" stroke-width="1.4"/><path d="M-7 -5 Q-4 -10 2 -10" fill="none" stroke="#5a4636" stroke-width="1.5"/>${FW[1] > 0 ? `<path d="M3 -2 l3.2 0 M9 -2.6 l2.6 0" stroke-width="1.8"/>${p.angry ? `<path d="M2.5 -6.5 l4 1.6 M8.6 -5 l3 -1.4" stroke-width="1.8"/>` : ""}<path d="M6.5 6 q2 -1 3.6 0" fill="none" stroke-width="1.4"/>` : ""}</g>`;
+  const monkHead = () => {
+    const tr = `translate(${s(c)})${FW[0] < 0 ? " scale(-1 1)" : ""} rotate(${(p.ha * .7 - 4).toFixed(0)})`, front = FW[1] > 0;
+    const brow = p.angry ? `<path d="M4.2 -7.4 q2.8 1.2 5.6 1.8" fill="none" stroke-width="1.6"/>` : `<path d="M4.4 -6.2 q2.8 -1.6 5.6 -0.6" fill="none" stroke-width="1.4"/>`;
+    const eye = p.angry ? `<path d="M5 -2.4 q2.2 -.6 4.2 0" fill="none" stroke-width="1.6"/>` : `<path d="M4.8 -2.6 q2.3 2.2 4.6 0" fill="none" stroke-width="1.6"/>`;
+    const far = front ? (p.angry ? `<path d="M-1.2 -2.6 q1.4 -.4 2.6 0" fill="none" stroke-width="1.4"/>` : `<path d="M-1.4 -2.8 q1.5 1.6 3 0" fill="none" stroke-width="1.4"/>`) : "";
+    const mouth = p.angry ? `<path d="M7.6 6.4 q1.8 -.6 3.4 0" fill="none" stroke-width="1.4"/>` : `<path d="M7.2 5.4 q2 1.8 4 .2" fill="none" stroke-width="1.4"/>`;
+    return st(neck, 11, I) + st(neck, 7.5, SK2) + `<g transform="${tr}" stroke="${I}" stroke-width="1.9" stroke-linecap="round">`
+      + `<path d="M0 -13.6 C8.4 -13.6 13.4 -8 13.2 -1 L14.6 1.6 Q13.8 3 12.8 3.2 C12.6 8.6 9 12.6 3 13 C-6 13.6 -12.6 8 -12.8 -.4 C-13 -8.6 -7.6 -13.6 0 -13.6 Z" fill="${SK}"/>`
+      + `<path d="M-11.6 -4 C-11 -10 -5.6 -12.8 .4 -12.6 C-5 -11 -8.6 -7 -9.4 -1 Z" fill="${SK2}" stroke="none" opacity=".55"/>`
+      + `<path d="M-4.6 0 q-2.6 .4 -2.4 3.2 q.4 2.6 2.8 2.2" fill="${SK2}" stroke-width="1.2"/>`
+      + `<ellipse cx="6.8" cy="3.2" rx="2.4" ry="1.4" fill="#e8957a" stroke="none" opacity=".55"/>` + brow + eye + far + mouth + `</g>`;
+  };
   const down = p.hd > .9;
   // 가사(스님): 왼 어깨에서 오른 옆구리로 비스듬히 두른 붉은 천
   const kasa = lk && lk.KASA ? (() => { const d = `M${s(q(p.sx + 1, p.sy + 1, -11))} L${s(q((p.sx + p.hx) / 2 + 2, (p.sy + p.hy) / 2, 2))} L${s(q(p.hx + 3, p.hy - 3, 12))}`; return st(d, 9, I) + st(d, 6, lk.KASA); })() : "";
@@ -367,7 +379,7 @@ function bowFig(p, self, lk) {
     if (it === "mallet") { const e = q(wx + 8, wy + 7, WD(sd)); return `<path d="M${r(x)} ${r(y)} L${r(e[0])} ${r(e[1])}" stroke="${I}" stroke-width="4"/><path d="M${r(x)} ${r(y)} L${r(e[0])} ${r(e[1])}" stroke="#a0662f" stroke-width="2"/><circle cx="${r(e[0])}" cy="${r(e[1])}" r="2.6" fill="#7a4520" stroke="${I}" stroke-width="1.4"/>`; }
     if (it === "jukbi") { const e = q(wx + (p.jx ?? 12), wy + (p.jy ?? 4), WD(sd)); return `<path d="M${r(x)} ${r(y)} L${r(e[0])} ${r(e[1])}" stroke="${I}" stroke-width="5.4"/><path d="M${r(x)} ${r(y)} L${r(e[0])} ${r(e[1])}" stroke="#c9a54a" stroke-width="3.2"/>`; }
     return `<path d="M${r(x - 1.6)} ${r(y - 2)} V${r(y - 11)} H${r(x + 1.6)} V${r(y - 2)} Z" fill="#f3e6c8" stroke="${I}" stroke-width="1.3"/>`; }, item = itemAt(p.item, 1);
-  return `<g stroke-linecap="round" stroke-linejoin="round">` + arm(-1) + itemAt(p.itemL, -1) + hand(-1) + (down ? head + foot(-6) + legs + body + sash + kasa + foot(6) : foot(-6) + legs + foot(6) + body + sash + kasa) + (down ? "" : head) + arm(1) + item + hand(1) + `</g>`;
+  return `<g stroke-linecap="round" stroke-linejoin="round">` + arm(-1) + itemAt(p.itemL, -1) + hand(-1) + (down ? (lk && lk.bald ? monkHead() : head) + foot(-6) + legs + body + sash + kasa + foot(6) : foot(-6) + legs + foot(6) + body + sash + kasa) + (down ? "" : lk && lk.bald ? monkHead() : head) + arm(1) + item + hand(1) + `</g>`;
 }
 // 걷기 뼈대: 디딘 발은 바닥에 붙어 있고(몸이 그 위로 넘어감) 뗀 발만 앞으로 옮긴다. 무릎은 두 뼈 길이로 풀고, 팔은 다리와 반대로
 const STEP = 13;   // 보폭의 절반(몸 좌표)
@@ -527,8 +539,10 @@ async function monkVisit(a, name) {
   if (!name || MSEEN.has(name)) return; MSEEN.add(name);
   for (let i = 0; i < 20 && !BOOK_OK; i++) await wait(300);   // 방명록 기록이 올 때까지
   const key = String(name).replace(/[.#$\[\]\/]/g, "_").slice(0, 20) || "_", has = off => !!(BOOK[dayKeyOff(off)] || {})[key];
+  const done = ((BOOK[today()] || {})[key] || {}).s || (a === AV.me && store.get("pray_scold") === today());   // 오늘 이미 혼남
   let before = false; for (let o = 2; o <= 400 && !before; o++) before = has(-o);
-  if (!has(-1) && before) MB.jobs.push(() => monkScold(a, name)); else monkGreet(name);
+  monkGreet(name);
+  if (!has(-1) && before && !done) a.scoldPending = name;   // 절을 시작하면 그때 온다
 }
 // 11-30 죽비 스님(이박사님 「스님 둘 — 하나는 초, 하나는 우측에 서 있다가 다가와 죽비로」)
 const MB_LOOK = {R: "#6f6a5f", R2: "#4c483f", R3: "#8a8477", SASH: "#3b372f", KASA: "#6b2f1e", bald: true};
@@ -577,6 +591,7 @@ async function monkScold(a, name) {
     await wait(260);
   }
   await mbTo(Object.assign({}, BOWK.stand, {fist: 1, item: "jukbi", jx: 3, jy: 13}), 400, 1500);   // 잠깐 지켜보다가
+  if (a === AV.me) { store.set("pray_scold", today()); if (DB) DB.ref("pray/book/" + today() + "/" + bookKey() + "/s").set(1).catch(() => {}); }
   await mbWalk(MBH);   // 제자리로
   MB.fv = nv(-1, .5); await mbTo(MB_IDLE(), 330);   // 다시 법당을 보고 선다
 }
@@ -584,6 +599,7 @@ async function mbLoop() { for (;;) { if (MB.jobs.length) { try { await MB.jobs.s
 MB.jobs = []; mbDraw(); mbLoop();
 async function bowAnim(a, snd) {
   if (a.busy) return; a.busy = true;
+  if (a.scoldPending) { const nm = a.scoldPending; a.scoldPending = null; MB.jobs.push(() => monkScold(a, nm)); }   // 11-30 어제 빠진 사람: 절을 시작하면 죽비 스님이 온다
   // 큰절 한 번: 합장 반배 → 굽혀 → 꿇어앉기 → 손 짚기 → 이마를 바닥에(목탁) → 손바닥 받들기 → 거꾸로 일어서기. 초당 12장으로 이어 움직임
   for (const [k, ms, hold, hit] of [["nod", 260, 90], ["bend", 280, 0], ["kneel", 260, 80], ["hands", 260, 0], ["floor", 280, 200, 1], ["palms", 180, 300], ["floor", 180, 60], ["hands", 240, 0], ["kneel", 260, 0], ["bend", 260, 0], ["stand", 280, 0]]) {
     const from = a.pose, N = Math.max(1, Math.round(ms / 83));
