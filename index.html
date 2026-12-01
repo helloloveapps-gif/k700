@@ -671,7 +671,7 @@ const I18N = {
     hResp: "응답자 명단", findName: "닉네임 찾기", hMissing: "아직 응답하지 않은 연맹원",
     dMissing: "게임 ID 로 대조합니다. 명단 닉네임에 연결된 게임 ID 가 응답에 있으면 응답한 것으로 봅니다. 점선으로 표시된 사람은 아직 게임 ID 를 몰라 닉네임으로만 대조했습니다(닉네임을 바꿨으면 여기에 남을 수 있습니다).", missStat: "{0}명 남음 · 게임 ID 연결 {1}/{2}명",
     total: "전체 참여율", people: "{0} / {1}명", thSlot: "시간대", thSum: "합계", thRatio: "비율", fullJoin: "FULL 참여", allDay: "(전 시간)",
-    thLeader: "집결장", thAlly: "연맹", thNick: "닉네임", thNowAlly: "현재 연맹", thId: "게임 ID", thMystic: "시련", thPower: "전투력", thBuilding: "건물",
+    thLeader: "집결장", thAlly: "연맹", thNick: "닉네임", thNowAlly: "현재 연맹", thId: "게임 ID", thMystic: "시련", thPet: "펫", thMas: "거장", eSortPe: "펫 전투력 순", eSortMs: "거장 전투력 순", thPower: "전투력", thBuilding: "건물",
     thMarch: "출정 인원수", thRallyCap: "집결 인원수", petSub: "버프 OFF / ON", inf: "보병", cav: "기병", arc: "궁병", troopSub: "병사 · 훈련소", thTime: "제출 시각",
     survey: "(설문: {0})", noId: "ID 없음", preLookup: "(ID 조회 전)", diffAlly: "≠ 설문", noResp: "해당하는 응답이 없습니다.",
     fAllyAll: "연맹 전체", fLangAll: "언어 전체", fSlotAll: "시간대 전체",
@@ -748,7 +748,7 @@ const I18N = {
     hResp: "Respondents", findName: "Find a nickname", hMissing: "Members who have not answered yet",
     dMissing: "Matching is done by game ID. A roster member counts as answered when the game ID linked to that nickname is among the responses. Members shown with a dashed outline have no known game ID yet and are matched by nickname only (if they changed their nickname they may still appear here).", missStat: "{0} left · game ID linked for {1}/{2}",
     total: "Overall participation", people: "{0} / {1}", thSlot: "Time slot", thSum: "Total", thRatio: "Share", fullJoin: "FULL participation", allDay: "(all slots)",
-    thLeader: "Leader", thAlly: "Alliance", thNick: "Nickname", thNowAlly: "Current alliance", thId: "Game ID", thMystic: "Mystic Trial", thPower: "Power", thBuilding: "Town Center",
+    thLeader: "Leader", thAlly: "Alliance", thNick: "Nickname", thNowAlly: "Current alliance", thId: "Game ID", thMystic: "Mystic Trial", thPet: "Pet", thMas: "Master", eSortPe: "By pet power", eSortMs: "By master power", thPower: "Power", thBuilding: "Town Center",
     thMarch: "March size", thRallyCap: "Rally capacity", petSub: "Buff OFF / ON", inf: "Infantry", cav: "Cavalry", arc: "Archer", troopSub: "Troop · Camp", thTime: "Submitted",
     survey: "(survey: {0})", noId: "No ID", preLookup: "(ID not looked up yet)", diffAlly: "≠ survey", noResp: "No matching responses.",
     fAllyAll: "All alliances", fLangAll: "All languages", fSlotAll: "All time slots",
@@ -825,7 +825,7 @@ const I18N = {
     hResp: "回覆名單", findName: "搜尋暱稱", hMissing: "尚未回覆的聯盟成員",
     dMissing: "以遊戲 ID 比對。名單暱稱所連結的遊戲 ID 出現在回覆中即視為已回覆。以虛線顯示的人尚未知道遊戲 ID，只能用暱稱比對（若改過暱稱可能仍會留在這裡）。", missStat: "剩 {0} 人 · 已連結遊戲 ID {1}/{2} 人",
     total: "整體參加率", people: "{0} / {1} 人", thSlot: "時段", thSum: "合計", thRatio: "比例", fullJoin: "FULL 全程參加", allDay: "（全部時段）",
-    thLeader: "隊長", thAlly: "聯盟", thNick: "暱稱", thNowAlly: "目前聯盟", thId: "遊戲 ID", thMystic: "神秘試煉", thPower: "戰力", thBuilding: "城鎮中心",
+    thLeader: "隊長", thAlly: "聯盟", thNick: "暱稱", thNowAlly: "目前聯盟", thId: "遊戲 ID", thMystic: "神秘試煉", thPet: "寵物", thMas: "大師", eSortPe: "寵物戰力排序", eSortMs: "大師戰力排序", thPower: "戰力", thBuilding: "城鎮中心",
     thMarch: "出征人數", thRallyCap: "集結人數", petSub: "增益 OFF / ON", inf: "步兵", cav: "騎兵", arc: "弓兵", troopSub: "士兵 · 訓練營", thTime: "提交時間",
     survey: "（問卷：{0}）", noId: "無 ID", preLookup: "（ID 尚未查詢）", diffAlly: "≠ 問卷", noResp: "沒有符合的回覆。",
     fAllyAll: "全部聯盟", fLangAll: "全部語言", fSlotAll: "全部時段",
@@ -902,7 +902,7 @@ const I18N = {
     hResp: "قائمة المجيبين", findName: "ابحث عن اسم", hMissing: "أعضاء لم يجيبوا بعد",
     dMissing: "المطابقة تتم بمعرف اللعبة. يُعتبر العضو مجيبًا إذا كان معرف اللعبة المرتبط باسمه موجودًا في الإجابات. من يظهر بإطار متقطع لا نعرف معرف لعبته بعد، وتمت مطابقته بالاسم فقط (إذا غيّر اسمه فقد يبقى هنا).", missStat: "بقي {0} · معرف اللعبة مرتبط لـ {1}/{2}",
     total: "نسبة المشاركة الكلية", people: "{0} / {1}", thSlot: "الفترة", thSum: "المجموع", thRatio: "النسبة", fullJoin: "مشاركة كاملة FULL", allDay: "(كل الفترات)",
-    thLeader: "القائد", thAlly: "التحالف", thNick: "الاسم", thNowAlly: "التحالف الحالي", thId: "معرف اللعبة", thMystic: "التجربة الغامضة", thPower: "القوة", thBuilding: "مركز المدينة",
+    thLeader: "القائد", thAlly: "التحالف", thNick: "الاسم", thNowAlly: "التحالف الحالي", thId: "معرف اللعبة", thMystic: "التجربة الغامضة", thPet: "الحيوان", thMas: "الأستاذ", eSortPe: "حسب قوة الحيوان", eSortMs: "حسب قوة الأستاذ", thPower: "القوة", thBuilding: "مركز المدينة",
     thMarch: "حجم المسيرة", thRallyCap: "سعة الحشد", petSub: "التعزيز OFF / ON", inf: "مشاة", cav: "فرسان", arc: "رماة", troopSub: "الجنود · المعسكر", thTime: "وقت الإرسال",
     survey: "(الاستبيان: {0})", noId: "بدون معرف", preLookup: "(لم يتم البحث عن المعرف بعد)", diffAlly: "≠ الاستبيان", noResp: "لا توجد إجابات مطابقة.",
     fAllyAll: "كل التحالفات", fLangAll: "كل اللغات", fSlotAll: "كل الفترات",
@@ -979,7 +979,7 @@ const I18N = {
     hResp: "Yanıt verenler", findName: "Takma ad ara", hMissing: "Henüz yanıt vermeyen üyeler",
     dMissing: "Eşleştirme Oyun ID ile yapılır. Listedeki takma ada bağlı Oyun ID yanıtlar arasındaysa üye yanıt vermiş sayılır. Kesik çizgili gösterilenlerin Oyun ID'si henüz bilinmiyor; yalnızca takma adla eşleştirildi (takma adını değiştirdiyse burada kalabilir).", missStat: "{0} kişi kaldı · Oyun ID bağlı {1}/{2}",
     total: "Toplam katılım", people: "{0} / {1}", thSlot: "Saat dilimi", thSum: "Toplam", thRatio: "Oran", fullJoin: "FULL tam katılım", allDay: "(tüm saatler)",
-    thLeader: "Lider", thAlly: "İttifak", thNick: "Takma ad", thNowAlly: "Şimdiki ittifak", thId: "Oyun ID", thMystic: "Mistik Deneme", thPower: "Güç", thBuilding: "Şehir Merkezi",
+    thLeader: "Lider", thAlly: "İttifak", thNick: "Takma ad", thNowAlly: "Şimdiki ittifak", thId: "Oyun ID", thMystic: "Mistik Deneme", thPet: "Evcil", thMas: "Usta", eSortPe: "Evcil gücüne göre", eSortMs: "Usta gücüne göre", thPower: "Güç", thBuilding: "Şehir Merkezi",
     thMarch: "Sefer kapasitesi", thRallyCap: "Ralli kapasitesi", petSub: "Takviye OFF / ON", inf: "Piyade", cav: "Süvari", arc: "Okçu", troopSub: "Asker · Kamp", thTime: "Gönderim zamanı",
     survey: "(anket: {0})", noId: "ID yok", preLookup: "(ID henüz sorgulanmadı)", diffAlly: "≠ anket", noResp: "Eşleşen yanıt yok.",
     fAllyAll: "Tüm ittifaklar", fLangAll: "Tüm diller", fSlotAll: "Tüm saat dilimleri",
@@ -2343,15 +2343,17 @@ function renderEnemy() {
   pl.sort(ESORT === "p" ? (a, b) => by("p")(a, b) || by("m")(a, b) :
     ESORT === "t" ? (a, b) => by("tc")(a, b) || by("p")(a, b) :
     ESORT === "k" ? (a, b) => by("kl")(a, b) || by("p")(a, b) :
+    ESORT === "pe" ? (a, b) => ((b.pe ? b.pe[0] : -1) - (a.pe ? a.pe[0] : -1)) || by("p")(a, b) :
+    ESORT === "ms" ? (a, b) => ((b.ms ? b.ms[0] : -1) - (a.ms ? a.ms[0] : -1)) || by("p")(a, b) :
     (a, b) => by("m")(a, b) || by("p")(a, b));
   const alls = [...new Set((D.pl || []).map(x => x.a).filter(Boolean))].sort();
   const pages = Math.max(1, Math.ceil(pl.length / 20));
   if (EPAGE >= pages) EPAGE = pages - 1;
   h += enemyCharts(D, big);
-  h += '<div class="card section"><h2>' + tx("ePl", fmt(pl.length)) + '</h2><div class="ctl"><select id="eSort">' + [["m", "eSortM"], ["p", "eSortP"], ["t", "eSortT"], ["k", "eSortK"]].map(x => '<option value="' + x[0] + '"' + (ESORT === x[0] ? ' selected' : '') + '>' + tx(x[1]) + '</option>').join("") + '</select>' +
+  h += '<div class="card section"><h2>' + tx("ePl", fmt(pl.length)) + '</h2><div class="ctl"><select id="eSort">' + [["m", "eSortM"], ["pe", "eSortPe"], ["ms", "eSortMs"], ["p", "eSortP"], ["t", "eSortT"], ["k", "eSortK"]].map(x => '<option value="' + x[0] + '"' + (ESORT === x[0] ? ' selected' : '') + '>' + tx(x[1]) + '</option>').join("") + '</select>' +
     '<select id="eAlly"><option value="">' + tx("fAllyAll") + '</option>' + alls.map(a => '<option' + (a === EALLY ? ' selected' : '') + '>' + esc(a) + '</option>').join("") + '</select></div>' +
-    '<div class="scroll"><table><tr><th>#</th><th>' + tx("thNick") + '</th><th>' + tx("thAlly") + '</th><th class="c">R</th><th class="n">' + tx("thMystic") + '</th><th class="n">' + tx("thPower") + '</th><th class="n">' + tx("thKills") + '</th><th>' + tx("thBuilding") + '</th></tr>' +
-    pl.slice(EPAGE * 20, EPAGE * 20 + 20).map((x, i) => '<tr><td class="rk">' + (EPAGE * 20 + i + 1) + '</td><td><b>' + esc(x.n) + '</b></td><td>' + esc(x.a || "") + '</td><td class="c">' + (x.r ? 'R' + x.r : '') + '</td><td class="n"><b>' + (x.m ? fmt(x.m) : '<span class="no">·</span>') + '</b></td><td class="n">' + (x.p ? fmt(x.p) : '<span class="no">·</span>') + '</td><td class="n">' + (x.kl ? big(x.kl) : '<span class="no">·</span>') + '</td><td>' + esc(tcLabel(x.tc)) + '</td></tr>').join("") +
+    '<div class="scroll"><table><tr><th>#</th><th>' + tx("thNick") + '</th><th>' + tx("thAlly") + '</th><th class="c">R</th><th class="n">' + tx("thMystic") + '</th><th class="n">' + tx("thPet") + '</th><th class="n">' + tx("thMas") + '</th><th class="n">' + tx("thPower") + '</th><th class="n">' + tx("thKills") + '</th><th>' + tx("thBuilding") + '</th></tr>' +
+    pl.slice(EPAGE * 20, EPAGE * 20 + 20).map((x, i) => '<tr><td class="rk">' + (EPAGE * 20 + i + 1) + '</td><td><b>' + esc(x.n) + '</b></td><td>' + esc(x.a || "") + '</td><td class="c">' + (x.r ? 'R' + x.r : '') + '</td><td class="n"><b>' + (x.m ? fmt(x.m) : '<span class="no">·</span>') + '</b></td><td class="n">' + (x.pe ? big(x.pe[0]) + '<span class="sub"> #' + x.pe[1] + '</span>' : '<span class="no">·</span>') + '</td><td class="n">' + (x.ms ? big(x.ms[0]) + '<span class="sub"> #' + x.ms[1] + '</span>' : '<span class="no">·</span>') + '</td><td class="n">' + (x.p ? fmt(x.p) : '<span class="no">·</span>') + '</td><td class="n">' + (x.kl ? big(x.kl) : '<span class="no">·</span>') + '</td><td>' + esc(tcLabel(x.tc)) + '</td></tr>').join("") +
     '</table></div><div class="pager"><button id="ePrev"' + (EPAGE ? '' : ' disabled') + '>' + tx("prev") + '</button><span class="sub">' + (EPAGE + 1) + ' / ' + pages + '</span><button id="eNext"' + (EPAGE < pages - 1 ? '' : ' disabled') + '>' + tx("next") + '</button></div>' +
     '<div class="sub" style="margin-top:8px">' + tx("eNote") + '</div></div>';
   $("eBody").innerHTML = h;
