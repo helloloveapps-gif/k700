@@ -244,7 +244,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
   </nav>
   <main id="main">
     <div id="top"><button id="burger" aria-label="menu">☰</button><span class="h" id="topH">#</span><span class="t" id="topT"></span><span id="owner" style="color:#f0b232;font-size:13px;font-weight:600;white-space:nowrap;margin-left:6px"></span><span id="here" style="color:var(--sub);font-size:13px;font-weight:600;white-space:nowrap"></span><button id="gtb" aria-label="translate" title="Google 번역">🌐</button><button id="vbtn"></button><button id="more" aria-label="menu">⋯</button>
-      <div id="menu" hidden><button id="delRoom" hidden></button><button id="pushB"></button><button id="installB"></button><button id="soundB"></button><button id="bell"></button><button id="leaveRoom" hidden></button><a href="./" id="homeL"></a><small id="verL" style="color:var(--sub);font-size:11px;padding:6px 10px">판 12-01b</small></div></div>
+      <div id="menu" hidden><button id="delRoom" hidden></button><button id="pushB"></button><button id="installB"></button><button id="soundB"></button><button id="bell"></button><button id="leaveRoom" hidden></button><a href="./" id="homeL"></a><small id="verL" style="color:var(--sub);font-size:11px;padding:6px 10px">판 12-01c</small></div></div>
     <div id="gtp" hidden>
       <div class="gtrow"><textarea id="gtIn" rows="2" placeholder="번역할 글"></textarea>
         <div class="gtside"><select id="gtTl"><option value="zh-TW">→ 中文(台灣)</option><option value="ko">→ 한국어</option><option value="en">→ English</option><option value="ja">→ 日本語</option></select>
@@ -371,6 +371,19 @@ const aicPut = (k, v) => { delete AIC[k]; AIC[k] = v; const ks = Object.keys(AIC
 const GC = (() => { try { return JSON.parse(store.get("chat_gc") || "{}"); } catch (e) { return {}; } })();
 let GC_T = null;
 const gcPut = (k, v) => { if (!v) return; delete GC[k]; GC[k] = v; const ks = Object.keys(GC); ks.slice(0, Math.max(0, ks.length - 1500)).forEach(x => delete GC[x]); clearTimeout(GC_T); GC_T = setTimeout(() => store.set("chat_gc", JSON.stringify(GC)), 500); };
+// 12-01 「번역이 자꾸 다른 나라 말로 나온다」: AI 서버가 바쁘면 작은 모델(qwen · gpt-20b)로 넘어가 엉뚱한 말로 답할 때가 있다
+// → 받을 말과 글자가 안 맞으면 버리고 구글로. 닉네임은 빼고 센다. 기억해 둔 번역도 같은 검사
+function langOk(tl, out, src) {
+  let o = String(out || ""); for (const n of roomNames()) if (n) o = o.split(n).join(" ");
+  const c = (x, re) => (x.match(re) || []).length;
+  const hg = c(o, /[\uac00-\ud7a3]/g), kn = c(o, /[\u3040-\u30ff]/g), hn = c(o, /[\u4e00-\u9fff]/g), la = c(o, /[a-zA-Z]/g), sla = c(String(src || ""), /[a-zA-Z]/g);
+  const latinOnly = hg + kn + hn === 0 && la >= 8 && sla < la / 2;   // 원문엔 영어가 없는데 영어로만 나옴
+  if (tl === "ko") return !kn && hn <= hg && !latinOnly;
+  if (tl === "zh-TW" || tl === "zh-CN") return hg + kn <= hn && !latinOnly;
+  if (tl === "ja") return hg <= kn + hn && !latinOnly;
+  if (tl === "en") return hg + kn + hn <= la;
+  return true;
+}
 async function viaAI(text, tl, ctx) {
   if (AI_RUN >= 2) await new Promise(ok => AI_Q.push(ok));
   AI_RUN++;
@@ -379,6 +392,7 @@ async function viaAI(text, tl, ctx) {
     const r = await fetch(VOICE_API + "/voice/tr", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({t: text, tl, ctx: ctx || [], names: roomNames()}), signal: ac.signal});
     if (!r.ok) throw new Error("tr " + r.status);
     const j = await r.json(); if (!j.text) throw new Error("tr empty");
+    if (!langOk(tl, j.text, text)) throw new Error("tr lang");   // 엉뚱한 말 → 구글로
     aicPut(tl + "\u0001" + text, j.text);
     return j.text;
   } finally { clearTimeout(tm); AI_RUN--; const nx = AI_Q.shift(); if (nx) nx(); }
@@ -415,13 +429,15 @@ const TRS = [];
 function translate(text, tl, sl, ctx, noAI, gctx) {
   const key = tl + "\u0001" + text;
   if (TC.has(key)) return TC.get(key);
+  if (AIC[key] && !langOk(tl, AIC[key], text)) delete AIC[key];   // 12-01 예전에 엉뚱한 말로 기억된 것 버림
+  if (GC[key] && !langOk(tl, GC[key], text)) delete GC[key];
   if (AIC[key]) return Promise.resolve(AIC[key]);   // 전에 AI 로 번역해 둔 글은 다시 번역하지 않는다
   if (noAI && GC[key]) return Promise.resolve(GC[key]);   // 옛 글: 전에 구글로 번역해 둔 것
   const t0 = Date.now(), note = (eng, err) => { TRS.push((eng || "?") + (err ? "!" : "") + Math.round((Date.now() - t0) / 100) / 10 + "s"); if (TRS.length > 12) TRS.shift(); };   // 11-22 진단용: 번역 걸린 시간
   const p = (async () => {
     // 11-18 순서 바꿈: 무료 구글 주소는 옛 엔진이라 대만 채팅 말투(이불 속 · 졸려?)를 딱딱하게 옮긴다 → 새 글은 AI(문맥 · 반말) 먼저, 막히면 구글
     if (!noAI && Date.now() > AI_OFF) {
-      try { const r = await viaAI(text, tl, ctx); note("ai"); return r; } catch (e) { AI_OFF = Date.now() + 60e3; note("ai", 1); }
+      try { const r = await viaAI(text, tl, ctx); note("ai"); return r; } catch (e) { if (e.message !== "tr lang") AI_OFF = Date.now() + 60e3; note("ai", 1); }
     }
     if (Date.now() > GOOGLE_OFF) {
       try { const r = await viaGoogle(text, tl, gctx); note("g"); gcPut(key, r); return r; } catch (e) { GOOGLE_OFF = Date.now() + 5 * 60e3; note("g", 1); }   // 막히면 5분 쉬었다가 다시
