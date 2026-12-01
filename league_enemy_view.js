@@ -49,7 +49,7 @@
   const BK = [[3000, "3000+"], [2800, "2800–2999"], [2600, "2600–2799"], [2400, "2400–2599"], [2200, "2200–2399"], [2000, "2000–2199"], [1500, "1500–1999"], [1, "1–1499"], [0, null]];
   const band = m => BK.find(b => m >= b[0]);
   const stat = rows => { const mt = rows.filter(x => x.mt).map(x => x.mt); return {n: rows.length, tg8: rows.filter(x => x.tc === 70).length, avg: mt.length ? Math.round(mt.reduce((a, b) => a + b, 0) / mt.length) : 0, tot: mt.reduce((a, b) => a + b, 0), pw: rows.reduce((a, x) => a + (x.pw || 0), 0), t3: rows.filter(x => x.mt >= 3000).length}; };
-  let SORT = "mt";
+  let SORT = "mt", AF = "";
 
   // 상대 서버 전체(이박사님 11-15): 연맹 수 · 상위 연맹 표 · 도시 배치 지도
   const COL = ["#e03131", "#f08c00", "#1c7ed6", "#37b24d", "#ae3ec9", "#0ca678", "#f783ac", "#fab005", "#74c0fc", "#a9e34b", "#ff922b", "#9775fa", "#66d9e8", "#ced4da", "#e599f7"];
@@ -69,7 +69,7 @@
     let h = '<div class="le"><h3>' + esc(f(s.h, D.ek)) + '</h3><div class="d">' + esc(f(s.d, num(V.pc), num(V.act), num(V.ac), big(V.pw))) + '</div>';
     h += '<div class="lescroll"><table><tr>' + s.c.map((c, i) => '<th' + (i === 1 || i === 8 ? ' class="nm"' : '') + '>' + c + '</th>').join("") + '</tr>';
     full.forEach((a, i) => {
-      const me = a.t === D.tag;
+      const me = (D.tags || [D.tag]).indexOf(a.t) >= 0;
       h += '<tr' + (me ? ' style="background:rgba(201,162,39,.12)"' : '') + '><td><span class="bar" style="width:10px;height:10px;border-radius:50%;background:' + COL[i] + '"></span> ' + (i + 1) + '</td><td class="nm"><b>' + esc(a.t) + '</b> <span class="rk">' + esc(a.nm) + '</span></td><td>' + a.c + '</td><td class="b">' + big(a.pw) + '</td><td' + (a.tg8 ? ' class="tg8"' : '') + '>' + a.tg8 + '</td><td>' + (a.m3 || '—') + '</td><td>' + (a.m25 || '—') + '</td><td>' + (a.m30 ? num(a.m30) : '—') + '</td><td class="nm">' + esc(a.ld) + '</td></tr>';
     });
     const rest = A.slice(full.length);
@@ -143,13 +143,18 @@
     const list = rows => rows.slice().sort((a, b) => key[SORT](b) - key[SORT](a));
     const cell = v => v ? big(v[0]) + '<span class="rk">#' + v[1] + '</span>' : '—';
     const tbl = rows => '<div class="lescroll"><table><tr>' + t.c.map((c, i) => '<th' + (i === 1 ? ' class="nm"' : '') + '>' + c + '</th>').join("") + '</tr>' + list(rows).map((x, i) =>
-      '<tr><td>' + (i + 1) + '</td><td class="nm">' + (x.mt >= 3000 ? '<span class="star">★</span> ' : '') + esc(x.n) + (x.miss ? ' <span class="rk">' + t.miss + '</span>' : '') + '</td><td class="b">' + num(x.mt) + (x.mr ? '<span class="rk">#' + x.mr + '</span>' : '') + '</td><td' + (x.tc === 70 ? ' class="tg8"' : '') + '>' + tg(x.tc) + '</td><td>' + big(x.pw) + '</td><td>' + cell(x.pet) + '</td><td>' + cell(x.mas) + '</td></tr>').join("") + '</table></div>';
+      '<tr><td>' + (i + 1) + '</td><td class="nm">' + (x.mt >= 3000 ? '<span class="star">★</span> ' : '') + esc(x.n) + (D.tags && x.a ? ' <span class="rk">[' + esc(x.a) + ']</span>' : '') + (x.miss ? ' <span class="rk">' + t.miss + '</span>' : '') + '</td><td class="b">' + num(x.mt) + (x.mr ? '<span class="rk">#' + x.mr + '</span>' : '') + '</td><td' + (x.tc === 70 ? ' class="tg8"' : '') + '>' + tg(x.tc) + '</td><td>' + big(x.pw) + '</td><td>' + cell(x.pet) + '</td><td>' + cell(x.mas) + '</td></tr>').join("") + '</table></div>';
     const tabs = '<div class="tabs">' + [["mt", t.byM], ["pet", t.byP], ["mas", t.byA], ["pw", t.byW]].map(([k, v]) => '<button data-s="' + k + '"' + (SORT === k ? ' class="on"' : '') + '>' + v + '</button>').join("") + '</div>';
-    h += '<div class="le"><h3>' + esc(f(t.list, D.tag)) + ' (' + en.length + t.nm + ')</h3>' + tabs + tbl(en) + '</div>';
+    // 12-01 여러 연맹을 모은 탭: 연맹별로 골라 보기
+    if (D.tags && D.tags.indexOf(AF) < 0) AF = "";
+    const afb = D.tags ? '<div class="tabs">' + [""].concat(D.tags).map(a => '<button data-af="' + esc(a) + '"' + (AF === a ? ' class="on"' : '') + '>' + (a ? esc(a) + ' ' + en.filter(x => x.a === a).length : 'ALL ' + en.length) + '</button>').join("") + '</div>' : '';
+    const enF = AF ? en.filter(x => x.a === AF) : en;
+    h += '<div class="le"><h3>' + esc(f(t.list, D.tag)) + ' (' + enF.length + t.nm + ')</h3>' + afb + tabs + tbl(enF) + '</div>';
     h += '<div class="le"><h3>' + t.ol + '</h3>' + tabs + tbl(ours) + '</div>';
     box.innerHTML = h;
     box.querySelectorAll("[data-le]").forEach(b => b.onclick = () => { try { localStorage.setItem("le_pick", b.dataset.le); } catch (e) {} window.renderLEnemy(); });
-    box.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { SORT = b.dataset.s; renderLEnemy(); });
+    box.querySelectorAll(".tabs button[data-s]").forEach(b => b.onclick = () => { SORT = b.dataset.s; renderLEnemy(); });
+    box.querySelectorAll(".tabs button[data-af]").forEach(b => b.onclick = () => { AF = b.dataset.af; renderLEnemy(); });
   };
 })();
 if (typeof VIEW !== "undefined" && VIEW === "lenemy") window.renderLEnemy();   // #lenemy 로 바로 열었을 때(이 파일이 setView 뒤에 읽힘)
