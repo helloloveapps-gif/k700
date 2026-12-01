@@ -166,7 +166,7 @@ h1{font-size:22px;margin:6px 0 2px;color:var(--gold);letter-spacing:4px}
       <!-- 방석 · 염주 108알 · 절하는 사람들 — 머리 위에 닉네임 -->
       <g id="altarC"></g>
       <!-- 12-01 카세트 라디오: 누르면 불경 고르기(고른 사람 화면에만) -->
-      <g id="radio" style="cursor:pointer" transform="translate(316 262) matrix(1.3 .35 0 1.3 0 0)" stroke="#1a120c" stroke-linejoin="round" stroke-linecap="round">
+      <g id="radio" style="cursor:pointer" transform="translate(60 136) matrix(1.15 .31 0 1.15 0 0)" stroke="#1a120c" stroke-linejoin="round" stroke-linecap="round">
         <ellipse cx="6" cy="9" rx="26" ry="5" fill="#1a120c" opacity=".35" stroke="none" transform="skewY(-15)"/>
         <line x1="20" y1="-19" x2="34" y2="-44" stroke-width="1.4"/><circle cx="34" cy="-44" r="1.4" fill="#cfcfcf" stroke-width=".8"/>
         <path d="M-6 -17.5 L-4 -27 H16 L18 -17.5" fill="none" stroke-width="2.6"/><path d="M-6 -17.5 L-4 -27 H16 L18 -17.5" fill="none" stroke="#8a8a8a" stroke-width="1"/>
@@ -768,7 +768,7 @@ async function together() {
       $("wishes").querySelectorAll("[data-wp]").forEach(b => b.onclick = () => { WP = +b.dataset.wp; drawW(); });
       $("wishes").querySelectorAll(".tr").forEach(async e => { const w = WSHOW[e.dataset.m]; e.textContent = w ? "…" : ""; e.textContent = await trTo(e.dataset.m, w); });
       $("wishes").querySelectorAll(".wrep").forEach(b => b.onclick = () => { const k = b.closest("[data-k]").dataset.k; WREP = WREP === k ? null : k; drawW(); const i = $("wishes").querySelector(".wrin"); if (i) i.focus(); });
-      $("wishes").querySelectorAll(".wrin").forEach(i => { const go = async () => { const m = i.value.trim(); if (!m || !DB || !WREP) return; try { await DB.ref("pray/wish").push({n: NICK.slice(0, 20), m: m.slice(0, 100), t: firebase.database.ServerValue.TIMESTAMP, p: WREP}); WREP = null; } catch (e) { $("msg").textContent = t("wishFail"); } }; i.onkeydown = e => { if (e.key === "Enter") go(); }; i.nextElementSibling.onclick = go; });
+      $("wishes").querySelectorAll(".wrin").forEach(i => { const go = async () => { const m = i.value.trim(); if (!m || !DB || !WREP) return; const pk = WREP; WREP = null; drawW(); try { await DB.ref("pray/wish").push({n: NICK.slice(0, 20), m: m.slice(0, 100), t: firebase.database.ServerValue.TIMESTAMP, p: pk}); } catch (e) { $("msg").textContent = t("wishFail"); } }; i.onkeydown = e => { if (e.key === "Enter") go(); }; i.nextElementSibling.onclick = go; });
       $("wishes").querySelectorAll(".wtr").forEach(b => b.onclick = () => { const m = b.closest("[data-k]").querySelector(".tr").dataset.m; if (WSHOW[m] === b.dataset.l) delete WSHOW[m]; else WSHOW[m] = b.dataset.l; drawW(); }); };
     REDRAW = () => { show(); drawG(); drawW(); };
     DB.ref("pray/fin/" + today()).on("value", s => { FIN = new Set(Object.values(s.val() || {}).map(x => x && x.n).filter(Boolean)); drawG(); drawW(); });
