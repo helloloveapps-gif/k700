@@ -309,9 +309,10 @@ body.ev-sword .kvkOnly{display:none!important}
 .seasonBar button{min-height:32px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:700;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4)}
 .seasonBar button.on{background:#ffd43b;color:#1c2230;border-color:#ffd43b}
 .seasonBar small{color:#fff;opacity:.9;font-size:12px;font-weight:700}
-.drawer .dsec{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--sub);padding:10px 8px 2px;border-top:1px solid var(--line);margin-top:4px}
+.drawer .dsec{font-size:14px;font-weight:800;color:var(--ink,#1c2230);padding:14px 8px 4px;border-top:1px solid var(--line);margin-top:4px}
 .drawer .dsec:first-of-type{border-top:none;margin-top:0;padding-top:0}
-.drawer button.item{width:100%;text-align:start;min-height:46px;font-size:15px;border-color:transparent;background:none}
+.drawer button.item{width:100%;text-align:start;min-height:40px;font-size:14px;border-color:transparent;background:none;padding-inline-start:30px}
+.drawer a.item.one{font-size:14px;font-weight:800;border-top:1px solid var(--line);margin-top:4px;padding:14px 8px}
 .drawer button.item.sub{padding-inline-start:30px;min-height:40px;font-size:14px;position:relative}
 .drawer button.item.sub::before{content:"└";position:absolute;inset-inline-start:12px;opacity:.6}
 .drawer button.item.on{background:var(--accent);color:#fff}
@@ -512,7 +513,7 @@ details.help>.sub{margin-top:8px;padding:10px 12px;background:var(--bar);border-
   <div id="inapp"><span id="inappT"></span><button id="inappB"></button><small id="inappH"></small></div>
   <div id="meBar"></div>
   <div id="meTodo"></div>
-  <div class="top hero">
+  <div class="top hero" id="hero">
     <div>
       <h1 id="tTitle">700서버 KvK 참여 현황</h1>
       <div class="sub" id="stamp">불러오는 중…</div>
@@ -605,15 +606,17 @@ details.help>.sub{margin-top:8px;padding:10px 12px;background:var(--bar);border-
     <div class="dhead"><span id="menuT"></span><button id="menuClose" class="xbtn">✕</button></div>
     <div class="dsec" id="mSecK"></div>
     <button class="item" data-v="dash" id="mDash"></button>
-    <button class="item sub" data-v="enemy" id="mEnemy"></button>
     <button class="item" data-v="rally" id="mRally"></button>
-    <button class="item" data-v="emp" id="mEmp"></button>
+    <button class="item" data-v="enemy" id="mEnemy"></button>
     <div class="dsec" id="mSecS"></div>
     <button class="item" data-v="sword" id="mSword"></button>
+    <div class="dsec" id="mSecL"></div>
     <button class="item" data-v="league" id="mLeague"></button>
-    <button class="item sub" data-v="lenemy" id="mLEnemy"></button>
-    <a class="item" href="chat.html" id="mChat" style="display:none;text-decoration:none">💬 LOVEAPPS 채팅</a>
-    <a class="item" href="temple.html" id="mPray" style="text-decoration:none">🙏 온라인 기도</a>
+    <button class="item" data-v="lenemy" id="mLEnemy"></button>
+    <div class="dsec" id="mSecE"></div>
+    <button class="item" data-v="emp" id="mEmp"></button>
+    <a class="item one" href="chat.html" id="mChat" style="display:none;text-decoration:none"></a>
+    <a class="item one" href="temple.html" id="mPray" style="text-decoration:none"></a>
     <div class="dsec" id="mSecP" style="display:none"></div>
     <button class="item" data-v="prof" id="mProf" style="display:none"></button>
   </div>
@@ -689,7 +692,7 @@ const I18N = {
     hBad: "아이디 오류인 사람 명단", dBad: "게임 ID 가 없거나 숫자가 아니어서 누구인지 확인할 수 없는 응답입니다. 참여율과 집결 편성에 들어가지 않습니다. 해당하는 분은 설문을 다시 작성해 주세요.", thTyped: "입력한 ID", thLang: "언어", pageInfo: "{0}–{1} / {2}명", prev: "이전", next: "다음",
     bWar: "⚔ 작전회의실", warTitle: "⚔ 작전회의실 · KvK 연맹 배치", warDesc: "성을 가운데 두고, 시계 방향으로 몇 시 자리에 어느 연맹이 서는지 보여줍니다.", warNone: "아직 배치가 정해지지 않았습니다.", oclock: "{0}시 방향", thDir: "배치 방향", thMemo: "메모", warSet: "배치 설정 (관리자)", warPick: "정하지 않음", warSave: "배치 저장", warSaved: "배치 저장: {0}", warDone: "저장했습니다. 모두에게 이 배치가 보입니다.", close: "닫기",
     fTgAll: "건물 전체", fTgMin: "TG{0} 이상", fMystic: "시련 점수 이상", fCampAll: "훈련소 전체", fCampMin: "훈련소 TG{0} 이상", fGold: "순금 병사", fReset: "필터 지우기",
-    menu: "메뉴", mDash: "📊 KvK 이벤트", mRally: "⚔ 집결장 전용", aPick: "집결장 추가", aPickHint: "사람 선택 (시련 높은 순)", aAdd: "추가", rallyNote: "집결장 설정은 관리자 비밀번호를 넣은 사람만 바꿀 수 있습니다(☰ 메뉴 → 🔒 관리자). 지금은 보기만 됩니다.", optMystic: "시련 {0}", optRally: "집결 {0}",
+    menu: "메뉴", mDash: "참여 현황", mRally: "집결장", aPick: "집결장 추가", aPickHint: "사람 선택 (시련 높은 순)", aAdd: "추가", rallyNote: "집결장 설정은 관리자 비밀번호를 넣은 사람만 바꿀 수 있습니다(☰ 메뉴 → 🔒 관리자). 지금은 보기만 됩니다.", optMystic: "시련 {0}", optRally: "집결 {0}",
     sAll: "전체", sTable: "표로 보기",
     twC: "센터", twN: "북", twE: "동", twS: "남", twW: "서", thTarget: "공격 목표", warDrag: "연맹 딱지를 타워(센터 · 동 · 서 · 남 · 북)로 끌어다 놓으면 공격 목표가 정해집니다. 빈 곳에 놓으면 지워집니다.",
     noRight: "{0} 연맹은 내 링크로 설정할 권한이 없습니다. 보기만 됩니다.",
@@ -715,7 +718,7 @@ const I18N = {
     admTitle: "🔒 관리자", admPh: "관리자 비밀번호", admOk: "확인", admOn: "✅ 관리자 모드 — 저장할 수 있습니다", admOut: "관리자 나가기", admBad: "비밀번호가 틀렸습니다.",
     passNeed: "저장하려면 Pass(비밀번호)를 넣으세요.", passBad: "Pass(비밀번호)가 틀렸습니다. 저장하지 않았습니다.",
     hAbsent: "불참 명단", absNone: "불참한 사람이 아직 없습니다.", dAbsent: "참여 시간 설문에서 「불참」을 고른 사람입니다. 참여율과 집결 편성에서 빠집니다.", histT: "병사 입력 기록", histNone: "병사 정보 입력 기록이 없습니다.", histNow: "현재",
-    mEnemy: "🛡 적군 서버", hEnemy: "적군 서버 정보", dEnemy: "서버 번호와 Pass를 넣고 검색을 누르면 그 서버 정보를 한 번만 가져와 저장합니다. 한 번 가져온 서버는 다시 가져오지 않고 아래 단추로 바로 봅니다.", eKPh: "서버 번호", eFind: "검색", eSaved: "받아 둔 서버", eNone: "아직 받아 둔 서버가 없습니다.", eReq: "서버 {0} 검색을 접수했습니다. 정보를 한 번 가져오면 이 화면에 자동으로 나타납니다.", eWait: "⏳ 서버 {0} 수집 대기 중", eBadK: "서버 번호는 숫자 1~5자리입니다.", eAt: "수집 {0}", eKing: "왕 {0}", eKvk: "KvK 전투 {0} · 성 점령 {1} · 성 잃음 {2}", eKvkWL: "KvK 전투 <b>{0}승 {1}패</b> · 준비전 {2}승 {3}패", eTg8: "TG8 <b>{0}명</b>", eAl: "연맹", ePl: "플레이어 {0}명", eSortM: "시련순", eSortP: "전투력순", eSortT: "성 레벨순", thMembers: "인원", thKills: "처치", thMSum: "시련 합", thPR: "전투력 순위", thKR: "처치 순위", thHR: "영웅 순위", thER: "펫 순위", eRefresh: "새로 받기", eNote: "병사 수는 공개 자료(jeabslist)에 없어 넣지 못했습니다. 연맹원 명단 기준이라 연맹이 없는 사람과 작은 연맹의 미추적 인원은 빠집니다.", eSortK: "처치순",
+    mEnemy: "적군 서버", hEnemy: "적군 서버 정보", dEnemy: "서버 번호와 Pass를 넣고 검색을 누르면 그 서버 정보를 한 번만 가져와 저장합니다. 한 번 가져온 서버는 다시 가져오지 않고 아래 단추로 바로 봅니다.", eKPh: "서버 번호", eFind: "검색", eSaved: "받아 둔 서버", eNone: "아직 받아 둔 서버가 없습니다.", eReq: "서버 {0} 검색을 접수했습니다. 정보를 한 번 가져오면 이 화면에 자동으로 나타납니다.", eWait: "⏳ 서버 {0} 수집 대기 중", eBadK: "서버 번호는 숫자 1~5자리입니다.", eAt: "수집 {0}", eKing: "왕 {0}", eKvk: "KvK 전투 {0} · 성 점령 {1} · 성 잃음 {2}", eKvkWL: "KvK 전투 <b>{0}승 {1}패</b> · 준비전 {2}승 {3}패", eTg8: "TG8 <b>{0}명</b>", eAl: "연맹", ePl: "플레이어 {0}명", eSortM: "시련순", eSortP: "전투력순", eSortT: "성 레벨순", thMembers: "인원", thKills: "처치", thMSum: "시련 합", thPR: "전투력 순위", thKR: "처치 순위", thHR: "영웅 순위", thER: "펫 순위", eRefresh: "새로 받기", eNote: "병사 수는 공개 자료(jeabslist)에 없어 넣지 못했습니다. 연맹원 명단 기준이라 연맹이 없는 사람과 작은 연맹의 미추적 인원은 빠집니다.", eSortK: "처치순",
     bConfL: "✅ {0} {1} 확정", bUnconfL: "{0} {1} 확정 취소", confList: "✅ 확정: {0}", confLegacy: "예전 방식 확정입니다. 집결마다 다시 확정하면 배치가 고정됩니다.", lockNote: "확정된 집결장은 배치가 고정되어 새 응답이 들어와도 바뀌지 않습니다. 바꾸려면 확정을 취소하세요.", bOut: "빠짐", subAsk: "{0} · {1} 빠짐\n\n{2}\n\n이대로 바꾸고 저장할까요?", subTo: "{0}: → {1} ({2})", subFrom: " — {0}에서 데려옴", subNone: "{0}: 대체할 사람 없음 → 부족으로 남김", subDone: "교체해 저장했습니다.",
     ntTitle: "📢 교체 공지 — 복사해서 붙여 넣으세요", ntHead: "📢 [{0} 교체] {1} 빠짐", ntIn: "→ {0} 투입", ntRally: "{0}({1}) · {2}", ntMove: "  ※ {0}에서 이동 — 그 자리는 부족", ntNone: "대체 없음 (부족)",
     outTitle: "🚫 빠진 사람 {0}명", outDesc: "풀어 주기 전까지 교체 후보와 자동 배치에 들어가지 않습니다.", bRelease: "풀어주기", relDone: "풀어 줬습니다. 이제 교체 후보에 들어갑니다.",
@@ -735,12 +738,12 @@ const I18N = {
     rallySub3: "집결 / 버프 ON / 펫 ON", rOff: "집결",
     cFull: "풀참여 {0}명", cAbs: "불참 {0}명",
     overOff: "⚠ 버프(다이아 · 펫) 값으로 확정된 배치입니다. 집결원은 버프 OFF 기본값으로 편성해야 하니 확정 취소 → 다시 확정하세요.",
-    mSecK: "KvK", mSecS: "성검 쟁탈", mSword: "🗡 성검 쟁탈 작전",
+    mSecK: "⚔ KVK 이벤트", mSecL: "🏆 성검 리그 이벤트", mSecE: "👑 엠페럴 이벤트", mChat: "💬 채팅", mPray: "🙏 기도", mSecS: "🗡 성검 이벤트", mSword: "작전",
     titleSw: "700서버 성검 쟁탈", meRoleK: "⚔ KvK 임무", meRoleSw: "🗡 성검 임무", roleTitleSw: "🗡 {0} — 성검 쟁탈 임무",
-    mEmp: "👑 엠페럴 정보",
+    mEmp: "엠페럴 정보",
     seasonBtn: "시즌 {0} · vs {1}", seasonOld: "지난 시즌 기록입니다 (보기 전용)", seasonLeave: "저장하지 않은 편성이 있습니다. 시즌을 바꾸면 사라집니다. 바꿀까요?",
     mSecP: "프로필", mProf: "🎭 프로필 갤러리",
-    mLeague: "🏆 성검 리그전", mLEnemy: "🛡 적군 정보",
+    mLeague: "리그전", mLEnemy: "적군 정보",
     loadFail: "불러오지 못했습니다", loadFailMsg: "응답 시트를 읽지 못했습니다. 시트가 \"링크가 있는 모든 사용자 · 뷰어\"로 공유되어 있어야 이 화면에 숫자가 나옵니다."},
   en: {name: "English", title: "Kingdom 700 KvK Participation", loading: "Loading…", bSurvey: "Enter my KvK time", bTroops: "Enter my troop info", bReload: "Refresh",
     hSlots: "Available players per time slot (UTC)", hRally: "Rally plan",
@@ -766,7 +769,7 @@ const I18N = {
     hBad: "Responses with a game ID error", dBad: "These responses have no game ID or a non-numeric one, so the player cannot be identified. They are not counted in participation or the rally plan. If this is you, please fill in the survey again.", thTyped: "ID as typed", thLang: "Language", pageInfo: "{0}–{1} / {2}", prev: "Prev", next: "Next",
     bWar: "⚔ War room", warTitle: "⚔ War room · KvK alliance positions", warDesc: "With the castle in the centre, this shows which alliance stands at which clock position.", warNone: "Positions have not been set yet.", oclock: "{0} o'clock", thDir: "Position", thMemo: "Note", warSet: "Position settings (admin)", warPick: "Not set", warSave: "Save positions", warSaved: "Positions saved: {0}", warDone: "Saved. Everyone now sees these positions.", close: "Close",
     fTgAll: "Any Town Center", fTgMin: "TG{0} or higher", fMystic: "Mystic Trial at least", fCampAll: "Any camp", fCampMin: "Camp TG{0} or higher", fGold: "Pure Gold", fReset: "Clear filters",
-    menu: "Menu", mDash: "📊 KvK event", mRally: "⚔ Rally leaders", aPick: "Add a rally leader", aPickHint: "Pick a player (by Mystic Trial)", aAdd: "Add", rallyNote: "Only people who entered the admin password can change the rally settings (☰ Menu → 🔒 Admin). You are in view-only mode.", optMystic: "Trial {0}", optRally: "Rally {0}",
+    menu: "Menu", mDash: "Participation", mRally: "Rally leaders", aPick: "Add a rally leader", aPickHint: "Pick a player (by Mystic Trial)", aAdd: "Add", rallyNote: "Only people who entered the admin password can change the rally settings (☰ Menu → 🔒 Admin). You are in view-only mode.", optMystic: "Trial {0}", optRally: "Rally {0}",
     sAll: "All", sTable: "View as table",
     twC: "Center", twN: "North", twE: "East", twS: "South", twW: "West", thTarget: "Attack target", warDrag: "Drag an alliance badge onto a tower (Center, East, West, South, North) to set its attack target. Drop it on empty space to clear it.",
     noRight: "Your link does not have the right to edit {0}. View only.",
@@ -792,7 +795,7 @@ const I18N = {
     admTitle: "🔒 Admin", admPh: "Admin password", admOk: "OK", admOn: "✅ Admin mode — you can save", admOut: "Leave admin mode", admBad: "Wrong password.",
     passNeed: "Enter the Pass (password) to save.", passBad: "Wrong Pass (password). Nothing was saved.",
     hAbsent: "Not joining", absNone: "No one has chosen “Not joining” yet.", dAbsent: "Players who chose “Not joining” in the time survey. They are left out of participation and the rally plan.", histT: "Troop input history", histNone: "No troop input yet.", histNow: "Current",
-    mEnemy: "🛡 Enemy server", hEnemy: "Enemy server info", dEnemy: "Enter a server number and the Pass, then press Search. The server's info is collected only once and saved. A saved server is never collected again; open it with the buttons below.", eKPh: "Server number", eFind: "Search", eSaved: "Saved servers", eNone: "No servers saved yet.", eReq: "Search for server {0} received. It will appear here automatically once its info is collected.", eWait: "⏳ Waiting for server {0}", eBadK: "A server number is 1-5 digits.", eAt: "Collected {0}", eKing: "King {0}", eKvk: "KvK battles {0} · castles taken {1} · lost {2}", eKvkWL: "KvK battles <b>{0}W {1}L</b> · prep {2}W {3}L", eTg8: "TG8 <b>{0}</b> players", eAl: "Alliances", ePl: "{0} players", eSortM: "By Trial", eSortP: "By power", eSortT: "By TC level", thMembers: "Members", thKills: "Kills", thMSum: "Trial total", thPR: "Power rank", thKR: "Kill rank", thHR: "Hero rank", thER: "Pet rank", eRefresh: "Refresh", eNote: "Troop counts are not public (jeabslist), so they are not shown. Based on alliance rosters: players without an alliance and untracked members of small alliances are missing.", eSortK: "By kills",
+    mEnemy: "Enemy server", hEnemy: "Enemy server info", dEnemy: "Enter a server number and the Pass, then press Search. The server's info is collected only once and saved. A saved server is never collected again; open it with the buttons below.", eKPh: "Server number", eFind: "Search", eSaved: "Saved servers", eNone: "No servers saved yet.", eReq: "Search for server {0} received. It will appear here automatically once its info is collected.", eWait: "⏳ Waiting for server {0}", eBadK: "A server number is 1-5 digits.", eAt: "Collected {0}", eKing: "King {0}", eKvk: "KvK battles {0} · castles taken {1} · lost {2}", eKvkWL: "KvK battles <b>{0}W {1}L</b> · prep {2}W {3}L", eTg8: "TG8 <b>{0}</b> players", eAl: "Alliances", ePl: "{0} players", eSortM: "By Trial", eSortP: "By power", eSortT: "By TC level", thMembers: "Members", thKills: "Kills", thMSum: "Trial total", thPR: "Power rank", thKR: "Kill rank", thHR: "Hero rank", thER: "Pet rank", eRefresh: "Refresh", eNote: "Troop counts are not public (jeabslist), so they are not shown. Based on alliance rosters: players without an alliance and untracked members of small alliances are missing.", eSortK: "By kills",
     bConfL: "✅ Confirm {0} {1}", bUnconfL: "Cancel {0} {1} confirmation", confList: "✅ Confirmed: {0}", confLegacy: "Confirmed the old way. Confirm each leader again to lock the placement.", lockNote: "A confirmed leader's placement is locked and does not change when new answers come in. Cancel the confirmation to change it.", bOut: "Drop", subAsk: "{0} · {1} drops out\n\n{2}\n\nReplace and save?", subTo: "{0}: → {1} ({2})", subFrom: " — taken from {0}", subNone: "{0}: no replacement → left short", subDone: "Replaced and saved.",
     ntTitle: "📢 Replacement notice — copy and paste", ntHead: "📢 [{0} change] {1} drops out", ntIn: "→ {0} joins", ntRally: "{0} ({1}) · {2}", ntMove: "  ※ moved from {0} — that spot is now short", ntNone: "no replacement (short)",
     outTitle: "🚫 Dropped players: {0}", outDesc: "They are left out of replacements and auto placement until released.", bRelease: "Release", relDone: "Released. They can be picked as replacements again.",
@@ -812,12 +815,12 @@ const I18N = {
     rallySub3: "Rally / Buff ON / Pet ON", rOff: "Rally",
     cFull: "Full {0}", cAbs: "Not joining {0}",
     overOff: "⚠ This placement was confirmed with buffed (diamond · pet) values. Joiners must use their buff-OFF size — cancel the confirmation and confirm again.",
-    mSecK: "KvK", mSecS: "Swordland Showdown", mSword: "🗡 Swordland plan",
+    mSecK: "⚔ KvK event", mSecL: "🏆 Swordland League event", mSecE: "👑 Emperor event", mChat: "💬 Chat", mPray: "🙏 Prayer", mSecS: "🗡 Swordland event", mSword: "Battle plan",
     titleSw: "Kingdom 700 Swordland Showdown", meRoleK: "⚔ KvK mission", meRoleSw: "🗡 Swordland mission", roleTitleSw: "🗡 {0} — Swordland mission",
-    mEmp: "👑 Emperor info",
+    mEmp: "Emperor info",
     seasonBtn: "Season {0} · vs {1}", seasonOld: "Past season (view only)", seasonLeave: "You have unsaved changes that will be lost. Switch season?",
     mSecP: "Profiles", mProf: "🎭 Profile gallery",
-    mLeague: "🏆 Swordland League", mLEnemy: "🛡 Enemy intel",
+    mLeague: "League", mLEnemy: "Enemy intel",
     loadFail: "Could not load", loadFailMsg: "Could not read the response sheet. The sheet must be shared as \"Anyone with the link · Viewer\" for the numbers to appear here."},
   zh: {name: "繁體中文", title: "700 服 KvK 參加狀況", loading: "載入中…", bSurvey: "填寫參加時間", bTroops: "填寫我的士兵資料", bReload: "重新整理",
     hSlots: "各時段可參加人數（UTC · 小字為台灣時間）", hRally: "集結編組",
@@ -843,7 +846,7 @@ const I18N = {
     hBad: "ID 有誤的名單", dBad: "這些回覆沒有遊戲 ID 或 ID 不是數字，無法確認是誰。不計入參加率與集結編組。如果是你，請重新填寫問卷。", thTyped: "填寫的 ID", thLang: "語言", pageInfo: "{0}–{1} / {2} 人", prev: "上一頁", next: "下一頁",
     bWar: "⚔ 作戰會議室", warTitle: "⚔ 作戰會議室 · KvK 聯盟配置", warDesc: "以城堡為中心，顯示各聯盟站在幾點鐘方向。", warNone: "尚未設定配置。", oclock: "{0} 點鐘方向", thDir: "配置方向", thMemo: "備註", warSet: "配置設定（管理員）", warPick: "未設定", warSave: "儲存配置", warSaved: "配置儲存：{0}", warDone: "已儲存，所有人都會看到這份配置。", close: "關閉",
     fTgAll: "全部城鎮中心", fTgMin: "TG{0} 以上", fMystic: "神秘試煉分數以上", fCampAll: "全部訓練營", fCampMin: "訓練營 TG{0} 以上", fGold: "純金士兵", fReset: "清除篩選",
-    menu: "選單", mDash: "📊 KvK 活動", mRally: "⚔ 集結隊長專用", aPick: "新增集結隊長", aPickHint: "選擇成員（依神秘試煉排序）", aAdd: "新增", rallyNote: "只有輸入管理員密碼的人才能更改集結設定（☰ 選單 → 🔒 管理員），目前僅供檢視。", optMystic: "試煉 {0}", optRally: "集結 {0}",
+    menu: "選單", mDash: "參加狀況", mRally: "集結隊長", aPick: "新增集結隊長", aPickHint: "選擇成員（依神秘試煉排序）", aAdd: "新增", rallyNote: "只有輸入管理員密碼的人才能更改集結設定（☰ 選單 → 🔒 管理員），目前僅供檢視。", optMystic: "試煉 {0}", optRally: "集結 {0}",
     sAll: "全部", sTable: "以表格檢視",
     twC: "中央", twN: "北", twE: "東", twS: "南", twW: "西", thTarget: "攻擊目標", warDrag: "把聯盟標籤拖到塔（中央 · 東 · 西 · 南 · 北）上即可設定攻擊目標，放到空白處則清除。",
     noRight: "你的連結沒有設定 {0} 聯盟的權限，僅供檢視。",
@@ -869,7 +872,7 @@ const I18N = {
     admTitle: "🔒 管理員", admPh: "管理員密碼", admOk: "確定", admOn: "✅ 管理員模式 — 可以儲存", admOut: "離開管理員模式", admBad: "密碼錯誤。",
     passNeed: "儲存前請輸入 Pass（密碼）。", passBad: "Pass（密碼）錯誤，沒有儲存。",
     hAbsent: "不參加名單", absNone: "目前沒有人不參加。", dAbsent: "在時間問卷中選擇「不參加」的人，不計入參加率與集結編組。", histT: "兵力輸入紀錄", histNone: "沒有兵力輸入紀錄。", histNow: "目前",
-    mEnemy: "🛡 敵方伺服器", hEnemy: "敵方伺服器資訊", dEnemy: "輸入伺服器編號與 Pass 後按「搜尋」，只會抓取一次該伺服器資訊並儲存。已儲存的伺服器不會再抓取，用下方按鈕直接查看。", eKPh: "伺服器編號", eFind: "搜尋", eSaved: "已儲存的伺服器", eNone: "尚未儲存任何伺服器。", eReq: "已收到伺服器 {0} 的搜尋。抓取完成後會自動顯示在這裡。", eWait: "⏳ 等待伺服器 {0}", eBadK: "伺服器編號是 1~5 位數字。", eAt: "收集於 {0}", eKing: "國王 {0}", eKvk: "KvK 戰鬥 {0} · 攻下城堡 {1} · 失去 {2}", eKvkWL: "KvK 戰鬥 <b>{0}勝 {1}敗</b> · 準備戰 {2}勝 {3}敗", eTg8: "TG8 <b>{0}</b> 人", eAl: "聯盟", ePl: "玩家 {0} 人", eSortM: "依試煉", eSortP: "依戰力", eSortT: "依城堡等級", thMembers: "人數", thKills: "擊殺", thMSum: "試煉總和", thPR: "戰力排名", thKR: "擊殺排名", thHR: "英雄排名", thER: "寵物排名", eRefresh: "重新抓取", eNote: "士兵數量不公開（jeabslist），因此無法顯示。依聯盟成員名單，沒有聯盟的人與小聯盟未追蹤的成員不包含在內。", eSortK: "依擊殺",
+    mEnemy: "敵方伺服器", hEnemy: "敵方伺服器資訊", dEnemy: "輸入伺服器編號與 Pass 後按「搜尋」，只會抓取一次該伺服器資訊並儲存。已儲存的伺服器不會再抓取，用下方按鈕直接查看。", eKPh: "伺服器編號", eFind: "搜尋", eSaved: "已儲存的伺服器", eNone: "尚未儲存任何伺服器。", eReq: "已收到伺服器 {0} 的搜尋。抓取完成後會自動顯示在這裡。", eWait: "⏳ 等待伺服器 {0}", eBadK: "伺服器編號是 1~5 位數字。", eAt: "收集於 {0}", eKing: "國王 {0}", eKvk: "KvK 戰鬥 {0} · 攻下城堡 {1} · 失去 {2}", eKvkWL: "KvK 戰鬥 <b>{0}勝 {1}敗</b> · 準備戰 {2}勝 {3}敗", eTg8: "TG8 <b>{0}</b> 人", eAl: "聯盟", ePl: "玩家 {0} 人", eSortM: "依試煉", eSortP: "依戰力", eSortT: "依城堡等級", thMembers: "人數", thKills: "擊殺", thMSum: "試煉總和", thPR: "戰力排名", thKR: "擊殺排名", thHR: "英雄排名", thER: "寵物排名", eRefresh: "重新抓取", eNote: "士兵數量不公開（jeabslist），因此無法顯示。依聯盟成員名單，沒有聯盟的人與小聯盟未追蹤的成員不包含在內。", eSortK: "依擊殺",
     bConfL: "✅ 確定 {0} {1}", bUnconfL: "取消 {0} {1} 確定", confList: "✅ 已確定：{0}", confLegacy: "這是舊方式的確定。逐一重新確定集結隊長後，配置就會固定。", lockNote: "已確定的集結隊長配置會固定，有新回覆也不會變。要修改請先取消確定。", bOut: "退出", subAsk: "{0} · {1} 退出\n\n{2}\n\n要替換並儲存嗎？", subTo: "{0}：→ {1}（{2}）", subFrom: "（從 {0} 調來）", subNone: "{0}：沒有替補 → 保持不足", subDone: "已替換並儲存。",
     ntTitle: "📢 替換公告 — 複製後貼上", ntHead: "📢 [{0} 替換] {1} 退出", ntIn: "→ {0} 補上", ntRally: "{0}（{1}）· {2}", ntMove: "  ※ 從 {0} 調來 — 該位置不足", ntNone: "沒有替補（不足）",
     outTitle: "🚫 已退出 {0} 人", outDesc: "在解除之前，不會被列入替補或自動配置。", bRelease: "解除", relDone: "已解除，現在可以再被選為替補。",
@@ -889,12 +892,12 @@ const I18N = {
     rallySub3: "集結 / 增益 ON / 寵物 ON", rOff: "集結",
     cFull: "全程 {0} 人", cAbs: "不參加 {0} 人",
     overOff: "⚠ 此配置是以增益（鑽石 · 寵物）數值確認的。成員應以無增益的基本值編排，請取消確認後重新確認。",
-    mSecK: "KvK", mSecS: "聖劍爭奪", mSword: "🗡 聖劍爭奪作戰",
+    mSecK: "⚔ KvK 活動", mSecL: "🏆 聖劍聯賽活動", mSecE: "👑 皇帝活動", mChat: "💬 聊天", mPray: "🙏 祈禱", mSecS: "🗡 聖劍活動", mSword: "作戰",
     titleSw: "700 服 聖劍爭奪", meRoleK: "⚔ KvK 任務", meRoleSw: "🗡 聖劍任務", roleTitleSw: "🗡 {0} — 聖劍爭奪任務",
-    mEmp: "👑 Emperor 資訊",
+    mEmp: "皇帝資訊",
     seasonBtn: "第 {0} 季 · vs {1}", seasonOld: "過去賽季（僅供查看）", seasonLeave: "有尚未儲存的編排，切換賽季後會消失。要切換嗎？",
     mSecP: "頭像", mProf: "🎭 頭像圖庫",
-    mLeague: "🏆 聖劍聯賽", mLEnemy: "🛡 敵軍情報",
+    mLeague: "聯賽", mLEnemy: "敵方情報",
     loadFail: "載入失敗", loadFailMsg: "無法讀取回覆試算表。試算表必須以「知道連結的任何人 · 檢視者」分享，這裡才會顯示數字。"},
   ar: {name: "العربية", title: "مشاركة المملكة 700 في KvK", loading: "جارٍ التحميل…", bSurvey: "أدخل وقت المشاركة", bTroops: "أدخل معلومات جنودي", bReload: "تحديث",
     hSlots: "عدد المتاحين في كل فترة (UTC · الخط الصغير بتوقيت UTC+3)", hRally: "خطة الحشود",
@@ -920,7 +923,7 @@ const I18N = {
     hBad: "قائمة من لديهم خطأ في المعرف", dBad: "هذه الإجابات بلا معرف لعبة أو بمعرف غير رقمي، لذلك لا يمكن معرفة صاحبها. لا تُحسب في نسبة المشاركة ولا في خطة الحشود. إذا كنت أحدهم فأعد ملء الاستبيان.", thTyped: "المعرف المكتوب", thLang: "اللغة", pageInfo: "{0}–{1} / {2}", prev: "السابق", next: "التالي",
     bWar: "⚔ غرفة العمليات", warTitle: "⚔ غرفة العمليات · مواقع التحالفات في KvK", warDesc: "القلعة في الوسط، ويظهر هنا موقع كل تحالف بحسب اتجاه عقارب الساعة.", warNone: "لم تُحدد المواقع بعد.", oclock: "اتجاه الساعة {0}", thDir: "الموقع", thMemo: "ملاحظة", warSet: "إعداد المواقع (المشرف)", warPick: "غير محدد", warSave: "حفظ المواقع", warSaved: "تم حفظ المواقع: {0}", warDone: "تم الحفظ. الجميع يرى هذه المواقع الآن.", close: "إغلاق",
     fTgAll: "كل مراكز المدينة", fTgMin: "TG{0} أو أعلى", fMystic: "التجربة الغامضة على الأقل", fCampAll: "كل المعسكرات", fCampMin: "المعسكر TG{0} أو أعلى", fGold: "الجنود الذهبيون", fReset: "مسح التصفية",
-    menu: "القائمة", mDash: "📊 حدث KvK", mRally: "⚔ قادة الحشود", aPick: "إضافة قائد حشد", aPickHint: "اختر لاعبًا (حسب التجربة الغامضة)", aAdd: "إضافة", rallyNote: "لا يستطيع تغيير إعدادات الحشود إلا من أدخل كلمة مرور المشرف (☰ القائمة ← 🔒 المشرف). أنت الآن في وضع العرض فقط.", optMystic: "التجربة {0}", optRally: "الحشد {0}",
+    menu: "القائمة", mDash: "المشاركة", mRally: "قادة الحشود", aPick: "إضافة قائد حشد", aPickHint: "اختر لاعبًا (حسب التجربة الغامضة)", aAdd: "إضافة", rallyNote: "لا يستطيع تغيير إعدادات الحشود إلا من أدخل كلمة مرور المشرف (☰ القائمة ← 🔒 المشرف). أنت الآن في وضع العرض فقط.", optMystic: "التجربة {0}", optRally: "الحشد {0}",
     sAll: "الكل", sTable: "عرض كجدول",
     twC: "الوسط", twN: "شمال", twE: "شرق", twS: "جنوب", twW: "غرب", thTarget: "هدف الهجوم", warDrag: "اسحب شارة التحالف إلى أحد الأبراج (الوسط، الشرق، الغرب، الجنوب، الشمال) لتحديد هدف الهجوم. أفلتها في مكان فارغ لإلغائه.",
     noRight: "رابطك لا يملك صلاحية تعديل تحالف {0}. للعرض فقط.",
@@ -946,7 +949,7 @@ const I18N = {
     admTitle: "🔒 المشرف", admPh: "كلمة مرور المشرف", admOk: "تأكيد", admOn: "✅ وضع المشرف — يمكنك الحفظ", admOut: "الخروج من وضع المشرف", admBad: "كلمة المرور خاطئة.",
     passNeed: "أدخل Pass (كلمة المرور) للحفظ.", passBad: "Pass (كلمة المرور) خاطئة. لم يتم الحفظ.",
     hAbsent: "قائمة غير المشاركين", absNone: "لا يوجد غير مشاركين حتى الآن.", dAbsent: "اللاعبون الذين اختاروا «غير مشارك» في استبيان الوقت. لا يُحسبون في المشاركة ولا في خطة الحشود.", histT: "سجل إدخال القوات", histNone: "لا يوجد إدخال للقوات بعد.", histNow: "الحالي",
-    mEnemy: "🛡 خادم العدو", hEnemy: "معلومات خادم العدو", dEnemy: "أدخل رقم الخادم وPass ثم اضغط بحث. تُجمع معلومات الخادم مرة واحدة فقط وتُحفظ. الخادم المحفوظ لا يُجمع مرة أخرى؛ افتحه بالأزرار أدناه.", eKPh: "رقم الخادم", eFind: "بحث", eSaved: "الخوادم المحفوظة", eNone: "لا توجد خوادم محفوظة بعد.", eReq: "تم استلام البحث عن الخادم {0}. سيظهر هنا تلقائيًا بعد جمع معلوماته.", eWait: "⏳ بانتظار الخادم {0}", eBadK: "رقم الخادم من 1 إلى 5 أرقام.", eAt: "جُمع {0}", eKing: "الملك {0}", eKvk: "معارك KvK {0} · قلاع مأخوذة {1} · مفقودة {2}", eKvkWL: "معارك KvK <b>{0} فوز {1} خسارة</b> · التحضير {2} فوز {3} خسارة", eTg8: "TG8 <b>{0}</b> لاعب", eAl: "التحالفات", ePl: "{0} لاعب", eSortM: "حسب التجربة", eSortP: "حسب القوة", eSortT: "حسب مستوى المركز", thMembers: "الأعضاء", thKills: "القتل", thMSum: "مجموع التجربة", thPR: "ترتيب القوة", thKR: "ترتيب القتل", thHR: "ترتيب الأبطال", thER: "ترتيب الحيوانات", eRefresh: "تحديث", eNote: "أعداد الجنود غير منشورة (jeabslist) لذلك لا تظهر. القائمة مبنية على أعضاء التحالفات: من بلا تحالف والأعضاء غير المتتبعين في التحالفات الصغيرة غير موجودين.", eSortK: "حسب القتل",
+    mEnemy: "خادم العدو", hEnemy: "معلومات خادم العدو", dEnemy: "أدخل رقم الخادم وPass ثم اضغط بحث. تُجمع معلومات الخادم مرة واحدة فقط وتُحفظ. الخادم المحفوظ لا يُجمع مرة أخرى؛ افتحه بالأزرار أدناه.", eKPh: "رقم الخادم", eFind: "بحث", eSaved: "الخوادم المحفوظة", eNone: "لا توجد خوادم محفوظة بعد.", eReq: "تم استلام البحث عن الخادم {0}. سيظهر هنا تلقائيًا بعد جمع معلوماته.", eWait: "⏳ بانتظار الخادم {0}", eBadK: "رقم الخادم من 1 إلى 5 أرقام.", eAt: "جُمع {0}", eKing: "الملك {0}", eKvk: "معارك KvK {0} · قلاع مأخوذة {1} · مفقودة {2}", eKvkWL: "معارك KvK <b>{0} فوز {1} خسارة</b> · التحضير {2} فوز {3} خسارة", eTg8: "TG8 <b>{0}</b> لاعب", eAl: "التحالفات", ePl: "{0} لاعب", eSortM: "حسب التجربة", eSortP: "حسب القوة", eSortT: "حسب مستوى المركز", thMembers: "الأعضاء", thKills: "القتل", thMSum: "مجموع التجربة", thPR: "ترتيب القوة", thKR: "ترتيب القتل", thHR: "ترتيب الأبطال", thER: "ترتيب الحيوانات", eRefresh: "تحديث", eNote: "أعداد الجنود غير منشورة (jeabslist) لذلك لا تظهر. القائمة مبنية على أعضاء التحالفات: من بلا تحالف والأعضاء غير المتتبعين في التحالفات الصغيرة غير موجودين.", eSortK: "حسب القتل",
     bConfL: "✅ تأكيد {0} {1}", bUnconfL: "إلغاء تأكيد {0} {1}", confList: "✅ مؤكد: {0}", confLegacy: "هذا تأكيد بالطريقة القديمة. أكّد كل قائد من جديد لتثبيت التوزيع.", lockNote: "توزيع القائد المؤكد ثابت ولا يتغير مع الإجابات الجديدة. ألغِ التأكيد لتغييره.", bOut: "انسحاب", subAsk: "{0} · انسحاب {1}\n\n{2}\n\nاستبدال وحفظ؟", subTo: "{0}: ← {1} ({2})", subFrom: " — من {0}", subNone: "{0}: لا بديل ← يبقى ناقصًا", subDone: "تم الاستبدال والحفظ.",
     ntTitle: "📢 إعلان الاستبدال — انسخه والصقه", ntHead: "📢 [تغيير {0}] انسحاب {1}", ntIn: "← ينضم {0}", ntRally: "{0} ({1}) · {2}", ntMove: "  ※ نُقل من {0} — ذلك المكان ناقص الآن", ntNone: "لا بديل (نقص)",
     outTitle: "🚫 المنسحبون: {0}", outDesc: "لا يدخلون في الاستبدال ولا في التوزيع التلقائي حتى يتم إطلاقهم.", bRelease: "إطلاق", relDone: "تم الإطلاق. يمكن اختيارهم بديلًا من جديد.",
@@ -966,12 +969,12 @@ const I18N = {
     rallySub3: "الحشد / التعزيز ON / الحيوان ON", rOff: "الحشد",
     cFull: "كامل {0}", cAbs: "غير مشارك {0}",
     overOff: "⚠ تم تأكيد هذا التوزيع بقيم معزّزة (الماس · الحيوان). يجب أن يستخدم الأعضاء القيمة دون تعزيز — ألغِ التأكيد ثم أكّد من جديد.",
-    mSecK: "KvK", mSecS: "مواجهة أرض السيف", mSword: "🗡 خطة أرض السيف",
+    mSecK: "⚔ حدث KvK", mSecL: "🏆 حدث دوري أرض السيف", mSecE: "👑 حدث الإمبراطور", mChat: "💬 الدردشة", mPray: "🙏 الصلاة", mSecS: "🗡 حدث أرض السيف", mSword: "خطة المعركة",
     titleSw: "المملكة 700 — مواجهة أرض السيف", meRoleK: "⚔ مهمة KvK", meRoleSw: "🗡 مهمة أرض السيف", roleTitleSw: "🗡 {0} — مهمة أرض السيف",
-    mEmp: "👑 معلومات Emperor",
+    mEmp: "معلومات الإمبراطور",
     seasonBtn: "الموسم {0} · ضد {1}", seasonOld: "موسم سابق (للعرض فقط)", seasonLeave: "لديك تغييرات غير محفوظة ستضيع. هل تريد تبديل الموسم؟",
     mSecP: "الصور", mProf: "🎭 معرض الصور",
-    mLeague: "🏆 دوري أرض السيف", mLEnemy: "🛡 معلومات العدو",
+    mLeague: "الدوري", mLEnemy: "معلومات العدو",
     loadFail: "تعذر التحميل", loadFailMsg: "تعذرت قراءة جدول الإجابات. يجب مشاركة الجدول بخيار \"أي شخص لديه الرابط · مُشاهد\" حتى تظهر الأرقام هنا."},
   tr: {name: "Türkçe", title: "700. Krallık KvK Katılımı", loading: "Yükleniyor…", bSurvey: "Katılım saatini gir", bTroops: "Asker bilgilerimi gir", bReload: "Yenile",
     hSlots: "Saat dilimine göre katılabilecek kişi sayısı (UTC · küçük yazı Türkiye saati)", hRally: "Ralli planı",
@@ -997,7 +1000,7 @@ const I18N = {
     hBad: "ID hatası olanların listesi", dBad: "Bu yanıtlarda Oyun ID yok ya da rakam değil; bu yüzden kimin olduğu belirlenemiyor. Katılıma ve ralli planına sayılmaz. Bu sizseniz lütfen anketi yeniden doldurun.", thTyped: "Yazılan ID", thLang: "Dil", pageInfo: "{0}–{1} / {2}", prev: "Önceki", next: "Sonraki",
     bWar: "⚔ Harekât odası", warTitle: "⚔ Harekât odası · KvK ittifak yerleşimi", warDesc: "Kale ortada olacak şekilde, hangi ittifakın saat kaç yönünde duracağını gösterir.", warNone: "Yerleşim henüz belirlenmedi.", oclock: "Saat {0} yönü", thDir: "Yön", thMemo: "Not", warSet: "Yerleşim ayarları (yönetici)", warPick: "Belirlenmedi", warSave: "Yerleşimi kaydet", warSaved: "Yerleşim kaydedildi: {0}", warDone: "Kaydedildi. Bu yerleşimi artık herkes görüyor.", close: "Kapat",
     fTgAll: "Tüm Şehir Merkezleri", fTgMin: "TG{0} ve üzeri", fMystic: "Mistik Deneme en az", fCampAll: "Tüm kamplar", fCampMin: "Kamp TG{0} ve üzeri", fGold: "Saf Altın", fReset: "Filtreleri temizle",
-    menu: "Menü", mDash: "📊 KvK etkinliği", mRally: "⚔ Ralli liderleri", aPick: "Ralli lideri ekle", aPickHint: "Oyuncu seçin (Mistik Deneme sırasıyla)", aAdd: "Ekle", rallyNote: "Ralli ayarlarını yalnızca yönetici şifresini girenler değiştirebilir (☰ Menü → 🔒 Yönetici). Şu anda yalnızca görüntülüyorsunuz.", optMystic: "Deneme {0}", optRally: "Ralli {0}",
+    menu: "Menü", mDash: "Katılım", mRally: "Ralli liderleri", aPick: "Ralli lideri ekle", aPickHint: "Oyuncu seçin (Mistik Deneme sırasıyla)", aAdd: "Ekle", rallyNote: "Ralli ayarlarını yalnızca yönetici şifresini girenler değiştirebilir (☰ Menü → 🔒 Yönetici). Şu anda yalnızca görüntülüyorsunuz.", optMystic: "Deneme {0}", optRally: "Ralli {0}",
     sAll: "Tümü", sTable: "Tablo olarak göster",
     twC: "Merkez", twN: "Kuzey", twE: "Doğu", twS: "Güney", twW: "Batı", thTarget: "Saldırı hedefi", warDrag: "Saldırı hedefini belirlemek için ittifak rozetini bir kulenin (Merkez, Doğu, Batı, Güney, Kuzey) üzerine sürükleyin. Boş bir yere bırakırsanız hedef silinir.",
     noRight: "Bağlantınızın {0} ittifakını düzenleme yetkisi yok. Yalnızca görüntüleme.",
@@ -1023,7 +1026,7 @@ const I18N = {
     admTitle: "🔒 Yönetici", admPh: "Yönetici şifresi", admOk: "Tamam", admOn: "✅ Yönetici modu — kaydedebilirsiniz", admOut: "Yönetici modundan çık", admBad: "Şifre yanlış.",
     passNeed: "Kaydetmek için Pass'i (şifre) girin.", passBad: "Pass (şifre) yanlış. Kaydedilmedi.",
     hAbsent: "Katılmayanlar", absNone: "Henüz katılmayan yok.", dAbsent: "Zaman anketinde “Katılmıyor” seçenler. Katılım ve ralli planına dahil edilmez.", histT: "Asker giriş geçmişi", histNone: "Henüz asker girişi yok.", histNow: "Güncel",
-    mEnemy: "🛡 Düşman sunucu", hEnemy: "Düşman sunucu bilgisi", dEnemy: "Sunucu numarasını ve Pass'i girip Ara'ya basın. Sunucu bilgisi yalnızca bir kez toplanır ve kaydedilir. Kayıtlı sunucu tekrar toplanmaz; aşağıdaki düğmelerle açın.", eKPh: "Sunucu numarası", eFind: "Ara", eSaved: "Kayıtlı sunucular", eNone: "Henüz kayıtlı sunucu yok.", eReq: "Sunucu {0} araması alındı. Bilgisi toplanınca burada otomatik görünecek.", eWait: "⏳ Sunucu {0} bekleniyor", eBadK: "Sunucu numarası 1-5 haneli bir sayıdır.", eAt: "Toplandı {0}", eKing: "Kral {0}", eKvk: "KvK savaş {0} · alınan kale {1} · kaybedilen {2}", eKvkWL: "KvK savaş <b>{0}G {1}M</b> · hazırlık {2}G {3}M", eTg8: "TG8 <b>{0}</b> oyuncu", eAl: "İttifaklar", ePl: "{0} oyuncu", eSortM: "Denemeye göre", eSortP: "Güce göre", eSortT: "Merkez seviyesine göre", thMembers: "Üye", thKills: "Öldürme", thMSum: "Deneme toplamı", thPR: "Güç sırası", thKR: "Öldürme sırası", thHR: "Kahraman sırası", thER: "Evcil sırası", eRefresh: "Yenile", eNote: "Asker sayıları herkese açık değil (jeabslist), bu yüzden gösterilmiyor. İttifak listelerine göre: ittifaksız oyuncular ve küçük ittifakların takip edilmeyen üyeleri yok.", eSortK: "Öldürmeye göre",
+    mEnemy: "Düşman sunucu", hEnemy: "Düşman sunucu bilgisi", dEnemy: "Sunucu numarasını ve Pass'i girip Ara'ya basın. Sunucu bilgisi yalnızca bir kez toplanır ve kaydedilir. Kayıtlı sunucu tekrar toplanmaz; aşağıdaki düğmelerle açın.", eKPh: "Sunucu numarası", eFind: "Ara", eSaved: "Kayıtlı sunucular", eNone: "Henüz kayıtlı sunucu yok.", eReq: "Sunucu {0} araması alındı. Bilgisi toplanınca burada otomatik görünecek.", eWait: "⏳ Sunucu {0} bekleniyor", eBadK: "Sunucu numarası 1-5 haneli bir sayıdır.", eAt: "Toplandı {0}", eKing: "Kral {0}", eKvk: "KvK savaş {0} · alınan kale {1} · kaybedilen {2}", eKvkWL: "KvK savaş <b>{0}G {1}M</b> · hazırlık {2}G {3}M", eTg8: "TG8 <b>{0}</b> oyuncu", eAl: "İttifaklar", ePl: "{0} oyuncu", eSortM: "Denemeye göre", eSortP: "Güce göre", eSortT: "Merkez seviyesine göre", thMembers: "Üye", thKills: "Öldürme", thMSum: "Deneme toplamı", thPR: "Güç sırası", thKR: "Öldürme sırası", thHR: "Kahraman sırası", thER: "Evcil sırası", eRefresh: "Yenile", eNote: "Asker sayıları herkese açık değil (jeabslist), bu yüzden gösterilmiyor. İttifak listelerine göre: ittifaksız oyuncular ve küçük ittifakların takip edilmeyen üyeleri yok.", eSortK: "Öldürmeye göre",
     bConfL: "✅ {0} {1} onayla", bUnconfL: "{0} {1} onayını iptal et", confList: "✅ Onaylı: {0}", confLegacy: "Eski yöntemle onaylanmış. Yerleşimi sabitlemek için her lideri yeniden onaylayın.", lockNote: "Onaylı liderin yerleşimi sabittir, yeni yanıtlar gelse de değişmez. Değiştirmek için onayı iptal edin.", bOut: "Çıktı", subAsk: "{0} · {1} çıkıyor\n\n{2}\n\nDeğiştirip kaydedelim mi?", subTo: "{0}: → {1} ({2})", subFrom: " — {0} grubundan", subNone: "{0}: yedek yok → eksik kalır", subDone: "Değiştirildi ve kaydedildi.",
     ntTitle: "📢 Değişiklik duyurusu — kopyalayıp yapıştırın", ntHead: "📢 [{0} değişiklik] {1} çıkıyor", ntIn: "→ {0} giriyor", ntRally: "{0} ({1}) · {2}", ntMove: "  ※ {0} grubundan alındı — orası eksik kaldı", ntNone: "yedek yok (eksik)",
     outTitle: "🚫 Çıkanlar: {0}", outDesc: "Serbest bırakılana kadar yedek seçiminde ve otomatik yerleşimde yer almazlar.", bRelease: "Serbest bırak", relDone: "Serbest bırakıldı. Artık yedek olarak seçilebilir.",
@@ -1043,12 +1046,12 @@ const I18N = {
     rallySub3: "Ralli / Takviye AÇIK / Pet AÇIK", rOff: "Ralli",
     cFull: "Tam {0}", cAbs: "Katılmayan {0}",
     overOff: "⚠ Bu yerleşim takviyeli (elmas · pet) değerlerle onaylandı. Katılımcılar takviyesiz değerle yerleştirilmeli — onayı iptal edip yeniden onaylayın.",
-    mSecK: "KvK", mSecS: "Kılıç Diyarı", mSword: "🗡 Kılıç Diyarı planı",
+    mSecK: "⚔ KvK etkinliği", mSecL: "🏆 Kılıç Diyarı Ligi etkinliği", mSecE: "👑 İmparator etkinliği", mChat: "💬 Sohbet", mPray: "🙏 Dua", mSecS: "🗡 Kılıç Diyarı etkinliği", mSword: "Savaş planı",
     titleSw: "700. Krallık Kılıç Diyarı", meRoleK: "⚔ KvK görevi", meRoleSw: "🗡 Kılıç Diyarı görevi", roleTitleSw: "🗡 {0} — Kılıç Diyarı görevi",
-    mEmp: "👑 Emperor bilgisi",
+    mEmp: "İmparator bilgisi",
     seasonBtn: "Sezon {0} · vs {1}", seasonOld: "Geçmiş sezon (yalnızca görüntüleme)", seasonLeave: "Kaydedilmemiş değişiklikler kaybolacak. Sezon değiştirilsin mi?",
     mSecP: "Profiller", mProf: "🎭 Profil galerisi",
-    mLeague: "🏆 Kılıç Diyarı Ligi", mLEnemy: "🛡 Düşman bilgisi",
+    mLeague: "Lig", mLEnemy: "Düşman bilgisi",
     loadFail: "Yüklenemedi", loadFailMsg: "Yanıt tablosu okunamadı. Sayıların burada görünmesi için tablo \"Bağlantıya sahip olan herkes · Görüntüleyen\" olarak paylaşılmalıdır."}
 };
 let LANG = "ko", LOADED_AT = null, LOAD_ERR = false, PAGE = 0, VIEW = "dash", SLOT_ALLY = "";
@@ -2257,7 +2260,14 @@ function applyEvent() {
   renderSeason();
   document.body.classList.toggle("ev-sword", EVT() !== "kvk");
   $("tTitle").textContent = tx(EVT() === "sword" ? "titleSw" : "title");
+  $("hero").style.display = ["dash", "rally", "enemy"].indexOf(VIEW) >= 0 ? "" : "none";   // 12-01 KvK 이벤트 메뉴에서만
   renderMe();
+}
+// 12-01 위 메뉴 이름 = 대분류 · 항목(이모지는 대분류 것만)
+function mCur() {
+  const it = {dash: "mDash", rally: "mRally", enemy: "mEnemy", sword: "mSword", league: "mLeague", lenemy: "mLEnemy", emp: "mEmp", prof: "mProf"}[VIEW] || "mDash";
+  const sec = {dash: "mSecK", rally: "mSecK", enemy: "mSecK", sword: "mSecS", league: "mSecL", lenemy: "mSecL", emp: "mSecE"}[VIEW];
+  return sec ? tx(sec) + " · " + tx(it) : tx(it);
 }
 function setView(v) {
   VIEW = ["rally", "enemy", "sword", "emp", "prof", "league", "lenemy"].indexOf(v) >= 0 ? v : "dash";
@@ -2269,17 +2279,17 @@ function setView(v) {
   $("vProf").style.display = VIEW === "prof" ? "" : "none";
   $("vLeague").style.display = VIEW === "league" ? "" : "none";
   $("vLEnemy").style.display = VIEW === "lenemy" ? "" : "none";
-  $("menuCur").textContent = tx(VIEW === "rally" ? "mRally" : VIEW === "enemy" ? "mEnemy" : VIEW === "sword" ? "mSword" : VIEW === "emp" ? "mEmp" : VIEW === "prof" ? "mProf" : VIEW === "league" ? "mLeague" : VIEW === "lenemy" ? "mLEnemy" : "mDash");
+  $("menuCur").textContent = mCur();
   $("mDash").className = "item" + (VIEW === "dash" ? " on" : "");
   $("mRally").className = "item" + (VIEW === "rally" ? " on" : "");
-  $("mEnemy").className = "item sub" + (VIEW === "enemy" ? " on" : "");
+  $("mEnemy").className = "item" + (VIEW === "enemy" ? " on" : "");
   $("mSword").className = "item" + (VIEW === "sword" ? " on" : "");
   $("mEmp").className = "item" + (VIEW === "emp" ? " on" : "");
   $("mProf").className = "item" + (VIEW === "prof" ? " on" : "");
   if (VIEW === "emp" && window.renderEmp) renderEmp();
   if (VIEW === "prof" && window.renderProf) renderProf();
   $("mLeague").className = "item" + (VIEW === "league" ? " on" : "");
-  $("mLEnemy").className = "item sub" + (VIEW === "lenemy" ? " on" : "");
+  $("mLEnemy").className = "item" + (VIEW === "lenemy" ? " on" : "");
   if (VIEW === "league" && window.renderLeague) renderLeague();
   if (VIEW === "lenemy" && window.renderLEnemy) renderLEnemy();
   if (VIEW === "enemy") initEnemy();
@@ -2442,8 +2452,8 @@ function setLang(l) {
   ["warClose", "popClose", "menuClose", "repClose", "roleClose"].forEach(id => { $(id).title = tx("close"); });
   $("role").style.display = "none";
   if ($("rep").style.display !== "none") openReport();
-  $("menuCur").textContent = tx(VIEW === "rally" ? "mRally" : VIEW === "enemy" ? "mEnemy" : VIEW === "sword" ? "mSword" : VIEW === "emp" ? "mEmp" : VIEW === "prof" ? "mProf" : VIEW === "league" ? "mLeague" : VIEW === "lenemy" ? "mLEnemy" : "mDash");
-  $("mSecK").textContent = tx("mSecK"); $("mSecS").textContent = tx("mSecS"); $("mSword").textContent = tx("mSword"); $("mEmp").textContent = tx("mEmp"); $("mSecP").textContent = tx("mSecP"); $("mProf").textContent = tx("mProf"); $("mLeague").textContent = tx("mLeague"); $("mLEnemy").textContent = tx("mLEnemy");
+  $("menuCur").textContent = mCur();
+  $("mSecK").textContent = tx("mSecK"); $("mSecS").textContent = tx("mSecS"); $("mSecL").textContent = tx("mSecL"); $("mSecE").textContent = tx("mSecE"); $("mChat").textContent = tx("mChat"); $("mPray").textContent = tx("mPray"); $("mDash").textContent = tx("mDash"); $("mRally").textContent = tx("mRally"); $("mEnemy").textContent = tx("mEnemy"); $("mSword").textContent = tx("mSword"); $("mEmp").textContent = tx("mEmp"); $("mSecP").textContent = tx("mSecP"); $("mProf").textContent = tx("mProf"); $("mLeague").textContent = tx("mLeague"); $("mLEnemy").textContent = tx("mLEnemy");
   if (VIEW === "league" && window.renderLeague) renderLeague();
   if (VIEW === "lenemy" && window.renderLEnemy) renderLEnemy();
   if (VIEW === "emp" && window.renderEmp) renderEmp();
