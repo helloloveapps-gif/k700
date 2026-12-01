@@ -122,6 +122,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 .body{min-width:0;flex:1}
 .hd{display:flex;align-items:baseline;gap:8px}
 .hd b{font-weight:600}
+.msg.von .hd>b::after{content:" 🎧";font-size:13px}   /* 12-01 음성 채팅 켠 사람 이름 옆 표시 */
 .hd .tm{font-size:12px;color:var(--sub)}
 .hd .lg{font-size:10px;padding:0 5px;border-radius:3px;background:#4e5058;color:#dbdee1;font-weight:700}
 .msg.cont .hd{display:none}
@@ -243,7 +244,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
   </nav>
   <main id="main">
     <div id="top"><button id="burger" aria-label="menu">☰</button><span class="h" id="topH">#</span><span class="t" id="topT"></span><span id="owner" style="color:#f0b232;font-size:13px;font-weight:600;white-space:nowrap;margin-left:6px"></span><span id="here" style="color:var(--sub);font-size:13px;font-weight:600;white-space:nowrap"></span><button id="gtb" aria-label="translate" title="Google 번역">🌐</button><button id="vbtn"></button><button id="more" aria-label="menu">⋯</button>
-      <div id="menu" hidden><button id="delRoom" hidden></button><button id="pushB"></button><button id="installB"></button><button id="soundB"></button><button id="bell"></button><button id="leaveRoom" hidden></button><a href="./" id="homeL"></a><small id="verL" style="color:var(--sub);font-size:11px;padding:6px 10px">판 12-01a</small></div></div>
+      <div id="menu" hidden><button id="delRoom" hidden></button><button id="pushB"></button><button id="installB"></button><button id="soundB"></button><button id="bell"></button><button id="leaveRoom" hidden></button><a href="./" id="homeL"></a><small id="verL" style="color:var(--sub);font-size:11px;padding:6px 10px">판 12-01b</small></div></div>
     <div id="gtp" hidden>
       <div class="gtrow"><textarea id="gtIn" rows="2" placeholder="번역할 글"></textarea>
         <div class="gtside"><select id="gtTl"><option value="zh-TW">→ 中文(台灣)</option><option value="ko">→ 한국어</option><option value="en">→ English</option><option value="ja">→ 日本語</option></select>
@@ -695,6 +696,7 @@ function addMsg(id, m) {
   const cont = !late && lastMsg && lastMsg.u === m.u && lastMsg.n === m.n && ts - lastMsg.ts < 5 * 60e3 && !m.r;   // 답장 글은 늘 머리(이름)부터
   const d = document.createElement("div");
   d.className = "msg" + (cont ? " cont" : ""); d.id = "m_" + id; d.dataset.ts = ts; d.dataset.u = m.u || ""; d.dataset.n = m.n || ""; d.dataset.t = m.t; d.dataset.l = m.l || ""; d.dataset.mine = mine ? "1" : "";
+  if (vLast[m.u]) d.classList.add("von");   // 지금 음성 채팅 중인 사람
   const col = colorOf(m.u || m.n), ln = (LANGS.find(x => x[0] === m.l) || ["", m.l || "?"])[1];
   d.innerHTML = '<div class="av" data-u="' + esc(m.u || "") + '" style="background-color:' + col + '">' + esc((m.n || "?").trim().charAt(0).toUpperCase()) + '</div><div class="body"><div class="hd"><b style="color:' + col + '">' + esc(m.n) + '</b>' + (cur && isOwnerMsg(m, cur.r) ? '<span title="owner" style="font-size:13px">👑</span>' : '') + '<span class="lg">' + esc(ln) + '</span>' + (m.s ? '<span class="lg" style="background:#23a559;color:#fff">🎙</span>' : '') + '<span class="tm">' + new Date(ts).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"}) + '</span></div>' + (m.r && m.r.id ? '<div class="rep" data-to="' + esc(m.r.id) + '">↱ <b>' + esc(m.r.n || "?") + '</b> ' + esc(m.r.t || "") + '</div>' : '') + (m.v ? '<button class="play" data-id="' + esc(id) + '" data-d="' + Math.floor(m.v / 60) + ":" + String(m.v % 60).padStart(2, "0") + '">▶ ' + Math.floor(m.v / 60) + ":" + String(m.v % 60).padStart(2, "0") + '</button>' : '') + (m.i ? '<div class="pic" data-id="' + esc(id) + '">…</div><button class="ocrb" data-l="' + esc(m.l || "") + '">🔤 ' + esc(ocrT("ocrBtn")) + '</button><div class="ocro" hidden></div>' : '') + '<div class="txr"><span class="unr"></span><div class="tx"></div></div><div class="org" hidden></div></div>' + '<button class="mcopy" title="copy">📋</button><button class="mrep" title="reply">↩</button>' + (m.a && m.a === myAuth() ? '<button class="mdel" title="delete">🗑</button>' : '');
   if (late) {
@@ -1258,6 +1260,7 @@ function watchVoice() {   // 방에 들어가면 통화 중인 사람 수를 늘
     const peers = s.val() || {}; vLast = peers; vCount = Object.keys(peers).length;
     if (V) { V.peers = peers; Object.keys(V.pcs).forEach(p => { if (!peers[p]) closePeer(p); }); }
     drawVoice(peers);
+    log.querySelectorAll(".msg").forEach(x => x.classList.toggle("von", !!peers[x.dataset.u]));   // 이름 옆 🎧
   });
 }
 // 누르자마자 「연결 중」 — 마이크 허락 · 중계 서버 연결을 기다리는 몇 초 동안 단추가 먹통처럼 보이던 것(이박사님 11-09)
