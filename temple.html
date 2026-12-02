@@ -226,7 +226,7 @@ async function tryPw() {
   const nk = $("nick").value.trim();
   if (!nk) { $("bad").textContent = t("noNick"); return; }
   // 12-02 「비번이 안 된다」: 한글 자판 그대로(ㅠ = b) · 대문자 B · 전각 숫자 · 「108배」도 받는다
-  const raw = $("pw").value.trim().normalize("NFKC"), v = raw.toLowerCase().replace(/ㅠ/g, "b").replace(/\s+/g, "");
+  const raw = $("pw").value.trim().normalize("NFKC"), v = raw.toLowerCase().replace(/[ㅠᅲ]/g, "b").replace(/\s+/g, "");
   let ok = false;
   try { const h = await sha(v); ok = h === PW_HASH || h === "f5af6ee2ddac2fb46a61427e3ac8d53e0419e6ed0ee392ddbd41f46edd12a386"; } catch (e) { $("bad").textContent = "⚠ " + e.message; return; }
   if (ok) { store.set("pray_nick", nk); NICK = nk; try { sessionStorage.setItem("pray_ok", "1"); } catch (e) {} open(); }
