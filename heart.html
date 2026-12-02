@@ -93,7 +93,7 @@ async function open(pw) {
 document.getElementById("gf").onsubmit = async e => {
   e.preventDefault();
   const err = document.getElementById("err"); err.textContent = "여는 중…";
-  try { D = await open(document.getElementById("pw").value); }
+  try { D = await open(document.getElementById("pw").value.normalize("NFKC").replace(/\s+/g, "")); }   // 12-02 앞뒤 칸 · 전각 숫자도 받음
   catch (x) { err.textContent = "비밀번호가 맞지 않아요"; return; }
   document.getElementById("gate").remove();
   document.getElementById("app").hidden = false;

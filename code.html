@@ -168,7 +168,7 @@ async function sha(t) { const d = await crypto.subtle.digest("SHA-256", new Text
 function open_() { document.getElementById("gate").style.display = "none"; document.getElementById("app").hidden = false; draw(""); }
 document.getElementById("gf").onsubmit = async e => {
   e.preventDefault();
-  if (await sha(document.getElementById("pw").value.trim()) === FULL) { try { sessionStorage.setItem("code_ok", "1"); } catch (x) {} open_(); }
+  if (await sha(document.getElementById("pw").value.normalize("NFKC").replace(/\s+/g, "")) === FULL) { try { sessionStorage.setItem("code_ok", "1"); } catch (x) {} open_(); }
   else document.getElementById("err").textContent = "✕";
 };
 try { if (sessionStorage.getItem("code_ok") === "1") open_(); } catch (e) {}

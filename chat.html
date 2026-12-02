@@ -244,7 +244,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
   </nav>
   <main id="main">
     <div id="top"><button id="burger" aria-label="menu">☰</button><span class="h" id="topH">#</span><span class="t" id="topT"></span><span id="owner" style="color:#f0b232;font-size:13px;font-weight:600;white-space:nowrap;margin-left:6px"></span><span id="here" style="color:var(--sub);font-size:13px;font-weight:600;white-space:nowrap"></span><button id="gtb" aria-label="translate" title="Google 번역">🌐</button><button id="vbtn"></button><button id="more" aria-label="menu">⋯</button>
-      <div id="menu" hidden><button id="delRoom" hidden></button><button id="pushB"></button><button id="installB"></button><button id="soundB"></button><button id="bell"></button><button id="leaveRoom" hidden></button><a href="./" id="homeL"></a><small id="verL" style="color:var(--sub);font-size:11px;padding:6px 10px">판 12-01c</small></div></div>
+      <div id="menu" hidden><button id="delRoom" hidden></button><button id="pushB"></button><button id="installB"></button><button id="soundB"></button><button id="bell"></button><button id="leaveRoom" hidden></button><a href="./" id="homeL"></a><small id="verL" style="color:var(--sub);font-size:11px;padding:6px 10px">판 12-02a</small></div></div>
     <div id="gtp" hidden>
       <div class="gtrow"><textarea id="gtIn" rows="2" placeholder="번역할 글"></textarea>
         <div class="gtside"><select id="gtTl"><option value="zh-TW">→ 中文(台灣)</option><option value="ko">→ 한국어</option><option value="en">→ English</option><option value="ja">→ 日本語</option></select>
@@ -647,8 +647,11 @@ function rmMsg(s) {
 }
 $("pGo").onclick = async () => {
   if (!pending) return;
-  const h = (await sha(pending.id + $("pPw").value)).slice(0, 20), key = pending.id + (pending.r.own ? "/" : "_") + h;
-  if ((await sha(key + "chk")).slice(0, 12) !== pending.r.chk) { $("pErr").textContent = t("wrong"); return; }
+  // 12-02 폰 자판이 붙이는 앞뒤 칸 · 전각 글자 때문에 맞는 비번이 틀렸다고 나오지 않게: 친 그대로 → 앞뒤 칸 뺀 것 → 전각을 반각으로 바꾼 것 차례로 맞춰 본다
+  const raw = $("pPw").value, tries = [...new Set([raw, raw.trim(), raw.normalize("NFKC").trim()])];
+  let key = "";
+  for (const p of tries) { const k = pending.id + (pending.r.own ? "/" : "_") + (await sha(pending.id + p)).slice(0, 20); if ((await sha(k + "chk")).slice(0, 12) === pending.r.chk) { key = k; break; } }
+  if (!key) { $("pErr").textContent = t("wrong"); return; }
   keys[pending.id] = key; store.set("chat_keys", JSON.stringify(keys));
   hide("mPw"); enter(pending.id, pending.r, key); pending = null;
 };
