@@ -38,8 +38,8 @@ h1{font-size:22px;margin:6px 0 2px;color:var(--gold);letter-spacing:4px}
   <div style="font-size:40px">🙏</div>
   <div class="lang"><button data-l="ko">한국어</button><button data-l="zh">中文</button><button data-l="en">EN</button></div>
   <div data-i="gate"></div>
-  <input id="nick" maxlength="20" data-ip="nick" autocomplete="off">
-  <input id="pw" type="password" inputmode="text" autocomplete="off" data-ip="pw">
+  <input id="nick" maxlength="20" data-ip="nick" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+  <input id="pw" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-ip="pw" style="-webkit-text-security:disc">
   <button id="go" data-i="go"></button>
   <div id="bad" style="color:#e66;min-height:20px"></div>
 </div>
@@ -221,7 +221,32 @@ h1{font-size:22px;margin:6px 0 2px;color:var(--gold);letter-spacing:4px}
 const $ = id => document.getElementById(id);
 const store = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }};
 const PW_HASH = "1f37fc50627a0ba00603f8b345bc63cf9fdec791288e82cfbec5396e55321b46";
-async function sha(t) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); }
+async function sha(t) {
+  if (window.crypto && crypto.subtle) try { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); } catch (e) {}
+  return sha256js(t);   // 12-02 crypto.subtle 이 없는 폰 브라우저(옛 앱 안 브라우저)
+}
+function sha256js(str) {
+  const K = [], H = [], isP = n => { for (let f = 2; f * f <= n; f++) if (n % f === 0) return false; return true; };
+  for (let n = 2, i = 0; i < 64; n++) if (isP(n)) { if (i < 8) H[i] = (Math.pow(n, 1 / 2) * 4294967296) | 0; K[i++] = (Math.pow(n, 1 / 3) * 4294967296) | 0; }
+  const by = [...unescape(encodeURIComponent(str))].map(c => c.charCodeAt(0)), L = by.length * 8;
+  by.push(0x80); while (by.length % 64 !== 56) by.push(0);
+  for (let i = 7; i >= 0; i--) by.push(i >= 4 ? 0 : (L >>> (i * 8)) & 255);
+  const ro = (x, n) => (x >>> n) | (x << (32 - n));
+  for (let o = 0; o < by.length; o += 64) {
+    const w = [];
+    for (let i = 0; i < 64; i++) {
+      if (i < 16) w[i] = (by[o + i * 4] << 24) | (by[o + i * 4 + 1] << 16) | (by[o + i * 4 + 2] << 8) | by[o + i * 4 + 3];
+      else { const a = w[i - 15], b2 = w[i - 2]; w[i] = (w[i - 16] + (ro(a, 7) ^ ro(a, 18) ^ (a >>> 3)) + w[i - 7] + (ro(b2, 17) ^ ro(b2, 19) ^ (b2 >>> 10))) | 0; }
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (h + (ro(e, 6) ^ ro(e, 11) ^ ro(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0, t2 = ((ro(a, 2) ^ ro(a, 13) ^ ro(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    [a, b, c, d, e, f, g, h].forEach((v, i) => H[i] = (H[i] + v) | 0);
+  }
+  return H.map(v => (v >>> 0).toString(16).padStart(8, "0")).join("");
+}
 async function tryPw() {
   const nk = $("nick").value.trim();
   if (!nk) { $("bad").textContent = t("noNick"); return; }
