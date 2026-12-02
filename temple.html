@@ -225,7 +225,11 @@ async function sha(t) { const b = await crypto.subtle.digest("SHA-256", new Text
 async function tryPw() {
   const nk = $("nick").value.trim();
   if (!nk) { $("bad").textContent = t("noNick"); return; }
-  if (await sha($("pw").value.trim()) === PW_HASH) { store.set("pray_nick", nk); NICK = nk; try { sessionStorage.setItem("pray_ok", "1"); } catch (e) {} open(); }
+  // 12-02 「비번이 안 된다」: 한글 자판 그대로(ㅠ = b) · 대문자 B · 전각 숫자 · 「108배」도 받는다
+  const raw = $("pw").value.trim().normalize("NFKC"), v = raw.toLowerCase().replace(/ㅠ/g, "b").replace(/\s+/g, "");
+  let ok = false;
+  try { const h = await sha(v); ok = h === PW_HASH || h === "f5af6ee2ddac2fb46a61427e3ac8d53e0419e6ed0ee392ddbd41f46edd12a386"; } catch (e) { $("bad").textContent = "⚠ " + e.message; return; }
+  if (ok) { store.set("pray_nick", nk); NICK = nk; try { sessionStorage.setItem("pray_ok", "1"); } catch (e) {} open(); }
   else $("bad").textContent = t("badPw");
 }
 let NICK = store.get("pray_nick") || ""; $("nick").value = NICK;
