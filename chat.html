@@ -244,7 +244,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
   </nav>
   <main id="main">
     <div id="top"><button id="burger" aria-label="menu">☰</button><span class="h" id="topH">#</span><span class="t" id="topT"></span><span id="owner" style="color:#f0b232;font-size:13px;font-weight:600;white-space:nowrap;margin-left:6px"></span><span id="here" style="color:var(--sub);font-size:13px;font-weight:600;white-space:nowrap"></span><button id="gtb" aria-label="translate" title="Google 번역">🌐</button><button id="vbtn"></button><button id="more" aria-label="menu">⋯</button>
-      <div id="menu" hidden><button id="delRoom" hidden></button><button id="pushB"></button><button id="installB"></button><button id="soundB"></button><button id="bell"></button><button id="leaveRoom" hidden></button><a href="./" id="homeL"></a><small id="verL" style="color:var(--sub);font-size:11px;padding:6px 10px">판 12-04a</small></div></div>
+      <div id="menu" hidden><button id="delRoom" hidden></button><button id="pushB"></button><button id="installB"></button><button id="soundB"></button><button id="bell"></button><button id="leaveRoom" hidden></button><a href="./" id="homeL"></a><small id="verL" style="color:var(--sub);font-size:11px;padding:6px 10px">판 12-04b</small></div></div>
     <div id="gtp" hidden>
       <div class="gtrow"><textarea id="gtIn" rows="2" placeholder="번역할 글"></textarea>
         <div class="gtside"><select id="gtTl"><option value="zh-TW">→ 中文(台灣)</option><option value="ko">→ 한국어</option><option value="en">→ English</option><option value="ja">→ 日本語</option></select>
@@ -1816,7 +1816,7 @@ function sttFinal(tx, said) {
   if (!tx || !V || V.muted || !CAP || isGhost(tx)) { $("liveMe").textContent = ""; return; }
   // 말한 언어(서버가 알아냄)로 표시 — 설정과 다른 언어로 말해도 상대가 바르게 번역받게
   const L = !said ? me.l : said === "zh" ? (me.l.startsWith("zh") ? me.l : "zh-CN") : said;
-  $("liveMe").textContent = ""; liveRow(me.n, tx, true, uid);
+  $("liveMe").textContent = ""; liveRow(me.n, tx, true, uid); capCtx(me.n, tx);
   const r = CAP.ref.push(); r.set({n: me.n, l: L, t: tx.slice(0, 300), u: uid, ts: firebase.database.ServerValue.TIMESTAMP}); setTimeout(() => r.remove().catch(() => {}), 25000);
   capLine("🗣 " + me.n + ": " + tx, true);
 }
@@ -1863,7 +1863,7 @@ function startSrvStt() {
         st.buf.push(new Float32Array(x)); st.len += x.length;
         if (REMOTE_TALK || Date.now() - REMOTE_AT < 400) st.echo = (st.echo || 0) + dur;   // 상대가 말하던 시간
         if (rms <= th) st.quiet += dur; else { st.sum += rms; st.cnt++; if (rms > st.peak) st.peak = rms; }   // 말하는 조각의 크기
-        if (st.quiet > 1.0 || st.len / ac.sampleRate > 14) srvFlush(st, ac.sampleRate);   // 1초 쉬면 한 마디 끝(0.8초는 문장 중간에서 잘림 · 11-11)
+        if (st.quiet > 1.0 || st.len / ac.sampleRate > 10) srvFlush(st, ac.sampleRate);   // 12-04 긴 말은 10초마다 끊어 보냄(14초 → 자막이 너무 늦게 뜸)   // 1초 쉬면 한 마디 끝(0.8초는 문장 중간에서 잘림 · 11-11)
       } else st.pre = new Float32Array(x);   // 말 시작이 잘리지 않게 바로 앞 조각을 붙인다
     };
     src.connect(node); node.connect(ac.destination);   // 출력은 0(소리 안 남) — 연결해야 돌아감
@@ -1962,13 +1962,23 @@ function stopCaps() {
   try { if (CAP.sr) CAP.sr.stop(); } catch (e) {}
   CAP = null; const c = $("caps"); if (c) c.innerHTML = "";
 }
+// 12-04 이박사님 「음성 번역을 최대로」: 구글을 늘(쉬는 중이어도) 먼저 띄우고 → AI(앞 대화 4줄을 문맥으로) 오면 바꿈 → AI 가 못 하면 구글 → MyMemory. 번역 없이 원문만 남는 줄이 없게
+const CAP_CTX = [];
+const capCtx = (n, t) => { CAP_CTX.push((n || "?") + ": " + String(t).slice(0, 200)); if (CAP_CTX.length > 8) CAP_CTX.shift(); };
 async function showCap(m) {
   if (isGhost(m.t || "")) return;   // 옛 판 폰이 보낸 지어낸 말도 거른다
   const row = liveRow(m.n, m.t, false, m.u);
-  let tx = m.t, done = false;
+  const ctx = CAP_CTX.slice(-4); capCtx(m.n, m.t);
+  let done = false;
   const put = v => { row.querySelector(".lt").textContent = v; row.querySelector(".lo").textContent = v !== m.t ? m.t : ""; };
-  if (m.l !== me.l && Date.now() > GOOGLE_OFF) viaGoogle(m.t, me.l).then(g => { if (!done && g) put(g); }).catch(() => {});
-  if (m.l !== me.l) { try { tx = await translate(m.t, me.l, m.l); } catch (e) {} }
+  let tx = m.t;
+  if (m.l !== me.l) {
+    const gp = viaGoogle(m.t, me.l).then(g => { if (!done && g) put(g); return g; }).catch(() => null);
+    let r = null; try { r = await Promise.race([translate(m.t, me.l, m.l, ctx), new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 12000))]); } catch (e) {}
+    if (!r || r.trim() === m.t.trim()) r = (await Promise.race([gp, new Promise(ok => setTimeout(() => ok(null), 4000))])) || r;   // AI · 구글 줄이 못 하면 먼저 보낸 구글 답
+    if (!r || r.trim() === m.t.trim()) { try { r = await viaMyMemory(m.t, me.l, m.l); } catch (e) {} }
+    tx = r || m.t;
+  }
   done = true;
   capLine("🗣 " + m.n + ": " + tx + (tx !== m.t ? "  (" + m.t + ")" : ""));
   put(tx);
@@ -1991,8 +2001,8 @@ $("liveOpen").onclick = () => liveShow(true);
 function capLine(text, mine) {
   const c = $("caps"); if (!c || !$("live").hidden) return;   // 실시간 번역 창이 열려 있으면 작은 자막은 안 띄움(겹치지 않게)
   const d = document.createElement("div"); d.className = "cap" + (mine ? " mine" : ""); d.textContent = text;
-  c.appendChild(d); while (c.children.length > 3) c.firstChild.remove();
-  setTimeout(() => d.remove(), 15000);
+  c.appendChild(d); while (c.children.length > 4) c.firstChild.remove();   // 12-04 여럿이 말할 때 4줄 · 20초
+  setTimeout(() => d.remove(), 20000);
 }
 
 applyLang();
