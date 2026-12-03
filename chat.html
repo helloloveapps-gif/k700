@@ -244,7 +244,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
   </nav>
   <main id="main">
     <div id="top"><button id="burger" aria-label="menu">☰</button><span class="h" id="topH">#</span><span class="t" id="topT"></span><span id="owner" style="color:#f0b232;font-size:13px;font-weight:600;white-space:nowrap;margin-left:6px"></span><span id="here" style="color:var(--sub);font-size:13px;font-weight:600;white-space:nowrap"></span><button id="gtb" aria-label="translate" title="Google 번역">🌐</button><button id="vbtn"></button><button id="more" aria-label="menu">⋯</button>
-      <div id="menu" hidden><button id="delRoom" hidden></button><button id="pushB"></button><button id="installB"></button><button id="soundB"></button><button id="bell"></button><button id="leaveRoom" hidden></button><a href="./" id="homeL"></a><small id="verL" style="color:var(--sub);font-size:11px;padding:6px 10px">판 12-03a</small></div></div>
+      <div id="menu" hidden><button id="delRoom" hidden></button><button id="pushB"></button><button id="installB"></button><button id="soundB"></button><button id="bell"></button><button id="leaveRoom" hidden></button><a href="./" id="homeL"></a><small id="verL" style="color:var(--sub);font-size:11px;padding:6px 10px">판 12-04a</small></div></div>
     <div id="gtp" hidden>
       <div class="gtrow"><textarea id="gtIn" rows="2" placeholder="번역할 글"></textarea>
         <div class="gtside"><select id="gtTl"><option value="zh-TW">→ 中文(台灣)</option><option value="ko">→ 한국어</option><option value="en">→ English</option><option value="ja">→ 日本語</option></select>
@@ -387,7 +387,7 @@ function langOk(tl, out, src) {
 async function viaAI(text, tl, ctx) {
   if (AI_RUN >= 2) await new Promise(ok => AI_Q.push(ok));
   AI_RUN++;
-  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 12000);
+  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 9000);   // 12-04 9초 넘으면 바로 구글로
   try {
     const r = await fetch(VOICE_API + "/voice/tr", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({t: text, tl, ctx: ctx || [], names: roomNames()}), signal: ac.signal});
     if (!r.ok) throw new Error("tr " + r.status);
@@ -401,7 +401,13 @@ const MM = {ko: "ko", "zh-TW": "zh-TW", "zh-CN": "zh-CN", en: "en"};
 // 11-18 「구글보다 못하다」: ① 대만 채팅 주음 줄임말(ㄏㄏ = 呵呵 웃음)을 풀어서 보내고 ② 같은 사람 바로 앞 글 두 개를 위에 붙여 문맥째 번역한 뒤 이 글 줄만 떼어 쓴다
 const ZHUYIN = [[/ㄏ{2,}/g, "呵呵"], [/ㄎ{2,}/g, "嘻嘻"], [/ㄅㄅ/g, "掰掰"], [/ㄇㄉ/g, "媽的"], [/ㄍㄋ/g, "幹嘛"], [/ㄋㄋ/g, "奶奶"]];
 const unZhuyin = t => ZHUYIN.reduce((x, [a, b]) => x.replace(a, b), t);
+let G_RUN = 0; const G_Q = [];
 async function gtx(q, tl) {
+  if (G_RUN >= 3) await new Promise(ok => G_Q.push(ok));   // 12-04 구글은 한 번에 3개까지 — 방에 들어가며 수십 개를 한꺼번에 보내면 막혀서 번역이 끊겼다
+  G_RUN++;
+  try { return await gtx1(q, tl); } finally { G_RUN--; const nx = G_Q.shift(); if (nx) nx(); }
+}
+async function gtx1(q, tl) {
   const r = await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" + encodeURIComponent(tl) + "&dt=t&q=" + encodeURIComponent(q));
   if (!r.ok) throw new Error("google " + r.status);
   return ((await r.json())[0] || []).map(x => x[0]).join("");
@@ -442,10 +448,10 @@ function translate(text, tl, sl, ctx, noAI, gctx) {
   const p = (async () => {
     // 11-18 순서 바꿈: 무료 구글 주소는 옛 엔진이라 대만 채팅 말투(이불 속 · 졸려?)를 딱딱하게 옮긴다 → 새 글은 AI(문맥 · 반말) 먼저, 막히면 구글
     if (!noAI && Date.now() > AI_OFF) {
-      try { const r = await viaAI(text, tl, ctx); note("ai"); return r; } catch (e) { if (e.message !== "tr lang") AI_OFF = Date.now() + 60e3; note("ai", 1); }
+      try { const r = await viaAI(text, tl, ctx); note("ai"); return r; } catch (e) { if (e.message !== "tr lang") AI_OFF = Date.now() + 15e3; note("ai", 1); }   // 12-04 「자꾸 끊겨」: 쉬는 시간 1분 → 15초
     }
-    if (Date.now() > GOOGLE_OFF) {
-      try { const r = await viaGoogle(text, tl, gctx); note("g"); trl("google", text, tl, Date.now() - t0); gcPut(key, r); return r; } catch (e) { GOOGLE_OFF = Date.now() + 5 * 60e3; note("g", 1); }   // 막히면 5분 쉬었다가 다시
+    {   // 12-04 이박사님 「구글까지 총동원」: AI 가 안 되면 구글은 쉬는 중이어도 한 번은 꼭 해 본다(쉬는 시간도 5분 → 30초)
+      try { const r = await viaGoogle(text, tl, gctx); note("g"); trl("google", text, tl, Date.now() - t0); gcPut(key, r); return r; } catch (e) { GOOGLE_OFF = Date.now() + 30e3; note("g", 1); }   // 막히면 5분 쉬었다가 다시
     }
     if (AIC[key]) { trl("기기캐시ai", text, tl); return AIC[key]; }
     if (GC[key]) { trl("기기캐시구글", text, tl); return GC[key]; }
@@ -787,7 +793,7 @@ const AI_IO = "IntersectionObserver" in window ? new IntersectionObserver(es => 
   const d = e.target; AI_IO.unobserve(d);
   if (Date.now() < AI_OFF) return;
   const text = d.dataset.t, org = d.querySelector(".org");
-  viaAI(text, me.l, ctxOf(d)).then(r => { if (d.dataset.t === text && !org.hidden && !org.classList.contains("fail")) org.textContent = r; }).catch(() => { AI_OFF = Date.now() + 60e3; });
+  viaAI(text, me.l, ctxOf(d)).then(r => { if (d.dataset.t === text && !org.hidden && !org.classList.contains("fail")) org.textContent = r; }).catch(() => { AI_OFF = Date.now() + 15e3; });
 }), {root: $("log")}) : null;
 // 이 글 바로 앞 글 4줄(「이름: 글」) — AI 번역이 앞뒤 흐름을 보게
 // 같은 사람 · 같은 말로 쓴 바로 앞 글(구글 문맥용)
