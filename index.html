@@ -2188,7 +2188,10 @@ async function load() {
       // 출정: 시트 값(버프 없이)은 MARCH_OFF 로 두고, 편성에는 다이아 20% 를 늘 더한 값을 쓴다(KvK 12시간 항상).
       // ON(20%+펫)이 그보다 작으면 20% 값으로 올린다. INC20 = 이미 20% 를 넣어 낸 사람(그 값일 때만 그대로 씀)
       SELF = r.self; MARCH = {}; MARCH_ON = {};
-      Object.keys(r.march).forEach(id => { MARCH[id] = INC20[id] === r.march[id] ? r.march[id] : Math.floor(r.march[id] * 1.2); });
+      // 12-03 진급 연구(병사 정보 입력에서 고른 LV, 마지막 입력 기준): 순금 지급품 → 출정 +1,000/LV, 순금의 세대 → 집결 +1,000/LV — ① 값에 따로 더한다
+      const RSV = id => { const H = (r.hist || {})[id], x = H && H.length ? H[H.length - 1].rs : null; return x || [0, 0, 0, 0]; };
+      const SUP = id => (RSV(id)[0] + RSV(id)[1]) * 1000, GEN = id => (RSV(id)[2] + RSV(id)[3]) * 1000;
+      Object.keys(r.march).forEach(id => { MARCH[id] = INC20[id] === r.march[id] ? r.march[id] : Math.floor((r.march[id] + SUP(id)) * 1.2); });
       // 20% 를 넣어 낸 사람은 노버프 값을 역산해 보여 준다(÷1.2)
       MARCH_OFF = Object.assign({}, r.march);
       Object.keys(INC20).forEach(id => { if (INC20[id] === r.march[id]) MARCH_OFF[id] = Math.round(r.march[id] / 1.2); });
@@ -2206,12 +2209,12 @@ async function load() {
         // 2026-10-08 21:30(한국) 전 입력 = 예전 화면(출정×다이아 + 펫), 그 뒤 = 새 화면((출정 + 펫) × 다이아)
         const H = (r.hist || {})[id], hts = H && H.length ? tsOf(H[H.length - 1].t) : 0, late = hts >= Date.UTC(2026, 9, 8, 21, 30) && !(hts >= Date.UTC(2026, 9, 9, 1, 20) && hts < Date.UTC(2026, 9, 9, 1, 50));   // 21:30 뒤 = 새 화면(곱하기 식), 01:20~01:50 만 잠깐 더하기 식
         const addF = () => bases.forEach(b => PETL.forEach(pt => { if (!best && on - b === pt) best = {pt}; }));
-        const mulF = () => [1.2, 1.1, 1].forEach(k => PETL.forEach(pt => { if (!best && Math.floor(((INC20[id] === off ? off / 1.2 : off) + pt) * k) === on) best = {pt}; }));
+        const mulF = () => [1.2, 1.1, 1].forEach(k => PETL.forEach(pt => { if (!best && Math.floor(((INC20[id] === off ? off / 1.2 : off) + SUP(id) + pt) * k) === on) best = {pt}; }));
         if (late) { mulF(); addF(); } else { addF(); mulF(); }
         if (!best) { MARCH_ON[id] = base; return; }   // 펫을 모르면 펫 ON 을 쓰지 않는다
         if (best.pt === 0 && PET_FIX[id]) best = {pt: PET_FIX[id]};   // 게임 화면으로 확인된 펫(다시 낼 때 펫을 빠뜨린 사람)
                 // 이박사님 표(2026-10-09): 출정 최종 = (기본 186,110 + 펫 15,000) × 120% = 241,332. 예전 화면은 다이아 기본이 「없음」이라 입력 ON 에 20% 가 빠진 사람이 많다 — 시트 값은 그대로, 화면 · 편성만 이렇게 계산
-        PET_OF[id] = best.pt; MARCH_ON[id] = Math.floor(((INC20[id] === off ? Math.round(off / 1.2) : off) + best.pt) * 1.2);   // 출정 최종 = (출정 + 출정 펫) × 120%
+        PET_OF[id] = best.pt; MARCH_ON[id] = Math.floor(((INC20[id] === off ? Math.round(off / 1.2) : off) + SUP(id) + best.pt) * 1.2);   // 출정 최종 = (출정 + 출정 펫) × 120%
       });
       // 집결 인원수(이박사님 표 2026-10-09): 기본 1,428,610 + 출정 버프·펫 보너스(241,332 − 186,110 = 55,222) + 집결 펫 150,000 = 1,633,832
       // 집결 버프 ON = 기본 + 출정 보너스, 집결 펫 ON = 버프 ON + 집결 펫(이박사님 2026-10-09). 집결 펫은 예전 입력에서 정확히 맞을 때만
@@ -2219,11 +2222,11 @@ async function load() {
       const RPL = [0, 60000, 70000, 80000, 90000, 100000, 110000, 120000, 130000, 140000, 150000];
       Object.keys(r.rally).forEach(id => {
         const R0 = r.rally[id], M0 = MARCH_OFF[id] || 0, mp = PET_OF[id] || 0, on = r.rallyOn[id] || 0;
-        const core = pt => R0 - M0 + Math.floor((M0 + pt) * 1.2);
+        const core = pt => R0 + GEN(id) - M0 + Math.floor((M0 + SUP(id) + pt) * 1.2);
         RALLY_BUFF[id] = core(0);   // 집결 버프 ON = 기본 + 출정 다이아 20% 증가분만(펫 없음). 펫 ON = 기본 + 출정 펫 포함 증가분 + 집결 펫 (이박사님 2026-10-09)
         if (!on) { RALLY_ON[id] = RALLY_BUFF[id]; return; }
         const H = (r.hist || {})[id], hts = H && H.length ? tsOf(H[H.length - 1].t) : 0, late = hts >= Date.UTC(2026, 9, 8, 21, 30) && !(hts >= Date.UTC(2026, 9, 9, 1, 20) && hts < Date.UTC(2026, 9, 9, 1, 50));   // 21:30 뒤 = 새 화면(곱하기 식), 01:20~01:50 만 잠깐 더하기 식
-        const tries = late ? [on - core(mp), on - R0, on - R0 - mp, on - core(0)] : [on - R0, on - R0 - mp, on - core(mp), on - core(0)];
+        const tries = late ? [on - core(mp), on - R0 - GEN(id), on - R0 - GEN(id) - mp, on - core(0)] : [on - R0 - GEN(id), on - R0 - GEN(id) - mp, on - core(mp), on - core(0)];
         const rp = tries.find(d => RPL.indexOf(d) >= 0);
         if (rp == null) { RALLY_ON[id] = RALLY_BUFF[id]; return; }   // 집결 펫을 모르면 펫 ON 을 쓰지 않는다(억지로 넣지 않음)
         RPET_OF[id] = rp; RALLY_ON[id] = core(mp) + rp;   // 집결 최종 = 기본 + (출정 최종 − 출정 기본) + 집결 펫
