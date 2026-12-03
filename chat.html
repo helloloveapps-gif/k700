@@ -244,7 +244,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
   </nav>
   <main id="main">
     <div id="top"><button id="burger" aria-label="menu">☰</button><span class="h" id="topH">#</span><span class="t" id="topT"></span><span id="owner" style="color:#f0b232;font-size:13px;font-weight:600;white-space:nowrap;margin-left:6px"></span><span id="here" style="color:var(--sub);font-size:13px;font-weight:600;white-space:nowrap"></span><button id="gtb" aria-label="translate" title="Google 번역">🌐</button><button id="vbtn"></button><button id="more" aria-label="menu">⋯</button>
-      <div id="menu" hidden><button id="delRoom" hidden></button><button id="pushB"></button><button id="installB"></button><button id="soundB"></button><button id="bell"></button><button id="leaveRoom" hidden></button><a href="./" id="homeL"></a><small id="verL" style="color:var(--sub);font-size:11px;padding:6px 10px">판 12-02a</small></div></div>
+      <div id="menu" hidden><button id="delRoom" hidden></button><button id="pushB"></button><button id="installB"></button><button id="soundB"></button><button id="bell"></button><button id="leaveRoom" hidden></button><a href="./" id="homeL"></a><small id="verL" style="color:var(--sub);font-size:11px;padding:6px 10px">판 12-03a</small></div></div>
     <div id="gtp" hidden>
       <div class="gtrow"><textarea id="gtIn" rows="2" placeholder="번역할 글"></textarea>
         <div class="gtside"><select id="gtTl"><option value="zh-TW">→ 中文(台灣)</option><option value="ko">→ 한국어</option><option value="en">→ English</option><option value="ja">→ 日本語</option></select>
@@ -426,13 +426,18 @@ async function viaMyMemory(text, tl, sl) {
 }
 // 번역 순서(이박사님 11-15): 구글(무료) 먼저 → 막히면 AI(Groq) → MyMemory
 const TRS = [];
+// 12-03 이박사님 「번역마다 무엇이 번역했는지 표」: 화면에서 끝난 번역(구글 · MyMemory · 기기 캐시 · 실패)을 모아 서버 기록으로(원문은 앞 10자만). AI 번역은 서버가 직접 적는다
+const TRL = [];
+const trl = (e, text, tl, ms) => { if (TRL.length < 300) TRL.push({tl, h: String(text).trim().slice(0, 10), e, ms: ms | 0}); };
+const trlFlush = () => { if (!TRL.length) return; try { fetch(VOICE_API + "/voice/trlog", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(TRL.splice(0, 60)), keepalive: true}).catch(() => {}); } catch (e) {} };
+setInterval(trlFlush, 20e3); addEventListener("pagehide", trlFlush);
 function translate(text, tl, sl, ctx, noAI, gctx) {
   const key = tl + "\u0001" + text;
   if (TC.has(key)) return TC.get(key);
   if (AIC[key] && !langOk(tl, AIC[key], text)) delete AIC[key];   // 12-01 예전에 엉뚱한 말로 기억된 것 버림
   if (GC[key] && !langOk(tl, GC[key], text)) delete GC[key];
-  if (AIC[key]) return Promise.resolve(AIC[key]);   // 전에 AI 로 번역해 둔 글은 다시 번역하지 않는다
-  if (noAI && GC[key]) return Promise.resolve(GC[key]);   // 옛 글: 전에 구글로 번역해 둔 것
+  if (AIC[key]) { trl("기기캐시ai", text, tl); return Promise.resolve(AIC[key]); }   // 전에 AI 로 번역해 둔 글은 다시 번역하지 않는다
+  if (noAI && GC[key]) { trl("기기캐시구글", text, tl); return Promise.resolve(GC[key]); }   // 옛 글: 전에 구글로 번역해 둔 것
   const t0 = Date.now(), note = (eng, err) => { TRS.push((eng || "?") + (err ? "!" : "") + Math.round((Date.now() - t0) / 100) / 10 + "s"); if (TRS.length > 12) TRS.shift(); };   // 11-22 진단용: 번역 걸린 시간
   const p = (async () => {
     // 11-18 순서 바꿈: 무료 구글 주소는 옛 엔진이라 대만 채팅 말투(이불 속 · 졸려?)를 딱딱하게 옮긴다 → 새 글은 AI(문맥 · 반말) 먼저, 막히면 구글
@@ -440,11 +445,11 @@ function translate(text, tl, sl, ctx, noAI, gctx) {
       try { const r = await viaAI(text, tl, ctx); note("ai"); return r; } catch (e) { if (e.message !== "tr lang") AI_OFF = Date.now() + 60e3; note("ai", 1); }
     }
     if (Date.now() > GOOGLE_OFF) {
-      try { const r = await viaGoogle(text, tl, gctx); note("g"); gcPut(key, r); return r; } catch (e) { GOOGLE_OFF = Date.now() + 5 * 60e3; note("g", 1); }   // 막히면 5분 쉬었다가 다시
+      try { const r = await viaGoogle(text, tl, gctx); note("g"); trl("google", text, tl, Date.now() - t0); gcPut(key, r); return r; } catch (e) { GOOGLE_OFF = Date.now() + 5 * 60e3; note("g", 1); }   // 막히면 5분 쉬었다가 다시
     }
-    if (AIC[key]) return AIC[key];
-    if (GC[key]) return GC[key];
-    const r = await viaMyMemory(text, tl, sl); note("mm"); gcPut(key, r); return r;
+    if (AIC[key]) { trl("기기캐시ai", text, tl); return AIC[key]; }
+    if (GC[key]) { trl("기기캐시구글", text, tl); return GC[key]; }
+    try { const r = await viaMyMemory(text, tl, sl); note("mm"); trl("mymemory", text, tl, Date.now() - t0); gcPut(key, r); return r; } catch (e) { trl("실패", text, tl, Date.now() - t0); throw e; }
   })();
   TC.set(key, p); p.catch(() => TC.delete(key));
   return p;
