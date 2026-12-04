@@ -77,6 +77,8 @@ html,body{overflow:hidden;overscroll-behavior:none}
 .av{background-size:cover;background-position:center}
 .av.pic1{color:transparent}
 .pic{margin:4px 0 2px;max-width:min(420px,100%);min-height:40px;color:var(--sub)}
+.vid{margin:4px 0 2px;max-width:min(420px,100%)}.vid video{display:block;max-width:100%;max-height:360px;border-radius:8px;background:#000}
+#vidUp{font-size:12px;color:var(--sub);padding:2px 10px}
 .pic img{display:block;max-width:100%;max-height:360px;border-radius:8px;cursor:zoom-in}
 /* 11-21 그림 글자 번역 */
 .ocrb{margin:2px 0 4px;background:#2b2d31;border:1px solid #1f2023;color:var(--text);border-radius:6px;padding:3px 10px;font-size:13px;cursor:pointer}
@@ -244,7 +246,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
   </nav>
   <main id="main">
     <div id="top"><button id="burger" aria-label="menu">☰</button><span class="h" id="topH">#</span><span class="t" id="topT"></span><span id="owner" style="color:#f0b232;font-size:13px;font-weight:600;white-space:nowrap;margin-left:6px"></span><span id="here" style="color:var(--sub);font-size:13px;font-weight:600;white-space:nowrap"></span><button id="gtb" aria-label="translate" title="Google 번역">🌐</button><button id="vbtn"></button><button id="more" aria-label="menu">⋯</button>
-      <div id="menu" hidden><button id="delRoom" hidden></button><button id="pushB"></button><button id="installB"></button><button id="soundB"></button><button id="bell"></button><button id="leaveRoom" hidden></button><a href="./" id="homeL"></a><small id="verL" style="color:var(--sub);font-size:11px;padding:6px 10px">판 12-04b</small></div></div>
+      <div id="menu" hidden><button id="delRoom" hidden></button><button id="pushB"></button><button id="installB"></button><button id="soundB"></button><button id="bell"></button><button id="leaveRoom" hidden></button><a href="./" id="homeL"></a><small id="verL" style="color:var(--sub);font-size:11px;padding:6px 10px">판 12-04c</small></div></div>
     <div id="gtp" hidden>
       <div class="gtrow"><textarea id="gtIn" rows="2" placeholder="번역할 글"></textarea>
         <div class="gtside"><select id="gtTl"><option value="zh-TW">→ 中文(台灣)</option><option value="ko">→ 한국어</option><option value="en">→ English</option><option value="ja">→ 日本語</option></select>
@@ -255,7 +257,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
     <div id="vpanel" hidden></div>
     <div id="caps"></div>
     <div id="log"></div>
-    <div id="bar"><div id="rbar"><span id="rbarT"></span><button id="rbarX" aria-label="cancel">✕</button></div><div class="box"><textarea id="msg" maxlength="1000" rows="1"></textarea><button id="clip" aria-label="attach"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button><input id="file" type="file" accept="image/*" multiple hidden><button id="cam" aria-label="camera" hidden>📷</button><input id="camIn" type="file" accept="image/*" capture="environment" hidden><button id="mic" aria-label="voice message">🎤</button><button id="emo" aria-label="emoji">😀</button><button id="send" aria-label="send"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10.1 15 12 3.4 13.9z"/></svg></button></div><div id="pick"></div></div>
+    <div id="bar"><div id="rbar"><span id="rbarT"></span><button id="rbarX" aria-label="cancel">✕</button></div><div class="box"><textarea id="msg" maxlength="1000" rows="1"></textarea><button id="clip" aria-label="attach"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button><input id="file" type="file" accept="image/*,video/*" multiple hidden><div id="vidUp" hidden></div><button id="cam" aria-label="camera" hidden>📷</button><input id="camIn" type="file" accept="image/*" capture="environment" hidden><button id="mic" aria-label="voice message">🎤</button><button id="emo" aria-label="emoji">😀</button><button id="send" aria-label="send"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10.1 15 12 3.4 13.9z"/></svg></button></div><div id="pick"></div></div>
   </main>
 </div>
 
@@ -728,7 +730,7 @@ function addMsg(id, m) {
   d.className = "msg" + (cont ? " cont" : ""); d.id = "m_" + id; d.dataset.ts = ts; d.dataset.u = m.u || ""; d.dataset.n = m.n || ""; d.dataset.t = m.t; d.dataset.l = m.l || ""; d.dataset.mine = mine ? "1" : "";
   if (vLast[m.u]) d.classList.add("von");   // 지금 음성 채팅 중인 사람
   const col = colorOf(m.u || m.n), ln = (LANGS.find(x => x[0] === m.l) || ["", m.l || "?"])[1];
-  d.innerHTML = '<div class="av" data-u="' + esc(m.u || "") + '" style="background-color:' + col + '">' + esc((m.n || "?").trim().charAt(0).toUpperCase()) + '</div><div class="body"><div class="hd"><b style="color:' + col + '">' + esc(m.n) + '</b>' + (cur && isOwnerMsg(m, cur.r) ? '<span title="owner" style="font-size:13px">👑</span>' : '') + '<span class="lg">' + esc(ln) + '</span>' + (m.s ? '<span class="lg" style="background:#23a559;color:#fff">🎙</span>' : '') + '<span class="tm">' + new Date(ts).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"}) + '</span></div>' + (m.r && m.r.id ? '<div class="rep" data-to="' + esc(m.r.id) + '">↱ <b>' + esc(m.r.n || "?") + '</b> ' + esc(m.r.t || "") + '</div>' : '') + (m.v ? '<button class="play" data-id="' + esc(id) + '" data-d="' + Math.floor(m.v / 60) + ":" + String(m.v % 60).padStart(2, "0") + '">▶ ' + Math.floor(m.v / 60) + ":" + String(m.v % 60).padStart(2, "0") + '</button>' : '') + (m.i ? '<div class="pic" data-id="' + esc(id) + '">…</div><button class="ocrb" data-l="' + esc(m.l || "") + '">🔤 ' + esc(ocrT("ocrBtn")) + '</button><div class="ocro" hidden></div>' : '') + '<div class="txr"><span class="unr"></span><div class="tx"></div></div><div class="org" hidden></div></div>' + '<button class="mcopy" title="copy">📋</button><button class="mrep" title="reply">↩</button>' + (m.a && m.a === myAuth() ? '<button class="mdel" title="delete">🗑</button>' : '');
+  d.innerHTML = '<div class="av" data-u="' + esc(m.u || "") + '" style="background-color:' + col + '">' + esc((m.n || "?").trim().charAt(0).toUpperCase()) + '</div><div class="body"><div class="hd"><b style="color:' + col + '">' + esc(m.n) + '</b>' + (cur && isOwnerMsg(m, cur.r) ? '<span title="owner" style="font-size:13px">👑</span>' : '') + '<span class="lg">' + esc(ln) + '</span>' + (m.s ? '<span class="lg" style="background:#23a559;color:#fff">🎙</span>' : '') + '<span class="tm">' + new Date(ts).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"}) + '</span></div>' + (m.r && m.r.id ? '<div class="rep" data-to="' + esc(m.r.id) + '">↱ <b>' + esc(m.r.n || "?") + '</b> ' + esc(m.r.t || "") + '</div>' : '') + (m.v ? '<button class="play" data-id="' + esc(id) + '" data-d="' + Math.floor(m.v / 60) + ":" + String(m.v % 60).padStart(2, "0") + '">▶ ' + Math.floor(m.v / 60) + ":" + String(m.v % 60).padStart(2, "0") + '</button>' : '') + (m.vd && /^[0-9a-f]{32}\.(mp4|mov|webm)$/.test(m.vd) ? '<div class="vid"><video controls playsinline preload="metadata" src="' + VOICE_API + '/voice/vid/' + m.vd + '"></video></div>' : '') + (m.i ? '<div class="pic" data-id="' + esc(id) + '">…</div><button class="ocrb" data-l="' + esc(m.l || "") + '">🔤 ' + esc(ocrT("ocrBtn")) + '</button><div class="ocro" hidden></div>' : '') + '<div class="txr"><span class="unr"></span><div class="tx"></div></div><div class="org" hidden></div></div>' + '<button class="mcopy" title="copy">📋</button><button class="mrep" title="reply">↩</button>' + (m.a && m.a === myAuth() ? '<button class="mdel" title="delete">🗑</button>' : '');
   if (late) {
     const nx = [...log.querySelectorAll(".msg")].find(x => +x.dataset.ts > ts);
     if (nx) { log.insertBefore(d, nx); if (nx.classList.contains("cont")) nx.classList.remove("cont"); }   // 뒤 글은 이름을 다시 단다
@@ -739,6 +741,7 @@ function addMsg(id, m) {
   d.dataset.ts = ts; d.dataset.n = m.n || ""; if (m.v) d.dataset.v = "1"; if (m.i) d.dataset.i = "1";
   const del = d.querySelector(".mdel"); if (del) { const left = ts + 60e3 - Date.now(); if (left <= 0) del.remove(); else setTimeout(() => del.remove(), left); }
   if (m.i) { if (m.t === "🖼️") d.querySelector(".tx").hidden = true; loadImg(d.querySelector(".pic")); }
+  if (m.vd && m.t === "🎬") d.querySelector(".tx").hidden = true;
   if (!mine && ts > OPENED) ding();   // 남의 글: 화면이 안 보이면 「슬립~」, 보고 있으면 「띵」(이박사님 11-10)
   render(d);
   ytAttach(d, ts > OPENED);
@@ -1163,7 +1166,7 @@ $("log").addEventListener("click", async e => {
     if (d.dataset.i) await db.ref("rooms/" + cur.key + "/img/" + id).remove();
     if (d.dataset.v) await db.ref("rooms/" + cur.key + "/audio/" + id).remove();
     let kept = false;
-    try { await curRef.child(id).update({t: "🗑", del: 1, i: null, v: null, r: null}); kept = true; } catch (x) {}
+    try { await curRef.child(id).update({t: "🗑", del: 1, i: null, v: null, vd: null, r: null}); kept = true; } catch (x) {}
     if (!kept) { await curRef.child(id).remove(); curRef.push(withA({n: me.n, l: me.l, t: "🗑", k: "d", u: uid, ts: firebase.database.ServerValue.TIMESTAMP})).catch(() => {}); }
   } catch (x) { alert(t("mdelNo")); }
 });
@@ -1590,8 +1593,38 @@ async function sendImage(file) {
     if (cap) { $("msg").value = ""; grow(); }
   } catch (e) { alert(String(e.message || e)); }
 }
+// 12-04 이박사님 「채팅창에 mp4 등 영상」: 영상은 우리 서버(LoveApps Vid.cs)에 그대로 올리고 글에는 번호(vd)만. 100MB 까지 · 14일 보관 · 채팅 안 <video> 로 재생
+const VID_T = {big: {ko: "영상은 100MB 까지 올릴 수 있어요", "zh-TW": "影片最大 100MB", "zh-CN": "视频最大 100MB", en: "Videos can be up to 100MB"},
+  up: {ko: "🎬 영상 올리는 중", "zh-TW": "🎬 影片上傳中", "zh-CN": "🎬 视频上传中", en: "🎬 Uploading video"},
+  fail: {ko: "영상을 올리지 못했어요", "zh-TW": "影片上傳失敗", "zh-CN": "视频上传失败", en: "Video upload failed"}};
+const vidT = k => VID_T[k][me.l] || VID_T[k].ko;
+const isVid = f => f && (/^video\//.test(f.type) || /\.(mp4|mov|m4v|webm)$/i.test(f.name || ""));
+const sendFile = f => isVid(f) ? sendVideo(f) : sendImage(f);
+function sendVideo(file) {
+  if (!file || !curRef || !me.n) return;
+  if (file.size > 100 * 1024 * 1024) { alert(vidT("big")); return; }
+  const cap = $("msg").value.trim().slice(0, 1000), bar = $("vidUp");
+  bar.hidden = false; bar.textContent = vidT("up") + " 0%";
+  const x = new XMLHttpRequest();
+  x.open("POST", VOICE_API + "/voice/vid");
+  x.setRequestHeader("Content-Type", "application/octet-stream");
+  x.upload.onprogress = e => { if (e.lengthComputable) bar.textContent = vidT("up") + " " + Math.floor(e.loaded / e.total * 100) + "% · " + (file.size / 1048576).toFixed(1) + "MB"; };
+  const end = msg => { bar.hidden = true; if (msg) alert(msg); };
+  x.onerror = () => end(vidT("fail"));
+  x.onload = async () => {
+    let j = null; try { j = JSON.parse(x.responseText); } catch (e) {}
+    if (x.status !== 200 || !j || !j.id) return end(vidT(x.status === 413 ? "big" : "fail") + " (" + x.status + ")");
+    try {
+      await curRef.push().set(withA({n: me.n, l: me.l, t: cap || "🎬", u: uid, vd: j.id, ts: firebase.database.ServerValue.TIMESTAMP}));
+      pushNotify("🎬 " + (cap || ""));
+      if (cap) { $("msg").value = ""; grow(); }
+      end();
+    } catch (e) { end(String(e.message || e)); }
+  };
+  x.send(file);
+}
 $("clip").onclick = () => $("file").click();
-$("file").onchange = e => { [...e.target.files].slice(0, 5).forEach(sendImage); e.target.value = ""; };
+$("file").onchange = e => { [...e.target.files].slice(0, 5).forEach(sendFile); e.target.value = ""; };
 // 11-29 📷 폰에서 누르면 카메라가 바로 열리고, 찍어서 「확인」하면 바로 올라간다(사진 고르기 없이) — 카메라 없는 PC 에선 숨김
 if (matchMedia("(pointer: coarse)").matches) $("cam").hidden = false;
 $("cam").onclick = () => $("camIn").click();
@@ -1601,7 +1634,7 @@ $("msg").addEventListener("paste", e => {
   if (f.length) { e.preventDefault(); f.slice(0, 5).forEach(sendImage); }
 });
 $("main").addEventListener("dragover", e => { if ([...e.dataTransfer.items].some(x => x.kind === "file")) e.preventDefault(); });
-$("main").addEventListener("drop", e => { const f = [...e.dataTransfer.files].filter(x => /^image\//.test(x.type)); if (f.length) { e.preventDefault(); f.slice(0, 5).forEach(sendImage); } });
+$("main").addEventListener("drop", e => { const f = [...e.dataTransfer.files].filter(x => /^image\//.test(x.type) || isVid(x)); if (f.length) { e.preventDefault(); f.slice(0, 5).forEach(sendFile); } });
 // 대화 사진: 화면에 그려질 때 받아 오고, 누르면 크게
 const IMG = {};
 async function loadImg(box) {
