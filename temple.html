@@ -326,7 +326,7 @@ async function trTo(text, want) {   // want = 단추로 고른 말(그때는 같
   } catch (e) { return TRC[k] = ""; }
 }
 const today = () => { const d = new Date(); return d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0"); };
-let n = 0, busy = false, auto = null, sound = store.get("pray_snd") !== "0";
+let BOW_DAY = today(), n = 0, busy = false, auto = null, sound = store.get("pray_snd") !== "0";
 // 11-18: 들어올 때마다 0 배부터(이어 세지 않음) · 그날 모두 한 절은 방명록에 더해 남는다
 // 큰 숫자 밑 작은 숫자: 내 누적 절 수(방명록 기록에서 · 오늘 / 모든 날 합계)
 function drawTot() {
@@ -684,6 +684,7 @@ async function bow() {
   if (busy) return; busy = true;
   // 서기 → 무릎 → 이마 닿기(목탁) → 손 받들기 → 일어서기 (뚝뚝 끊어 움직임)
   await bowAnim(AV.me, true);
+  if (today() !== BOW_DAY) { BOW_DAY = today(); n = 0; }   // 12-09 「8일 5배인데 108배 완성」: 창을 연 채 날짜가 바뀌면 어제 센 수(114)로 오늘 108배 완성이 찍혔다 → 날이 바뀌면 0부터
   n++; draw(); setName(AV.me, NICK, n); $("msg").textContent = MSG[n] ? t(MSG[n]) : n + t("unit");
   sendBow();
   if (n % 108 === 0) { bell(); stopAuto(); askMore(); }   // 108배마다 자동 멈추고 더 할지 묻는다
