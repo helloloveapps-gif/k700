@@ -879,15 +879,13 @@ function bookTouch(add) {   // add = 이번에 더할 절 수(들어올 때 · �
   return DB.ref("pray/book/" + today() + "/" + bookKey()).transaction(v => v ? {n: NICK.slice(0, 20), t: v.t || now, a: now, l: k ? now : (v.l || 0), c: (v.c || 0) + k, f1: v.f1 || v.f || fin, f: done ? now : (v.f || fin), fc: (v.fc != null ? v.fc : (v.f ? 1 : 0)) + done} : {n: NICK.slice(0, 20), t: now, a: now, l: k ? now : 0, c: k, f1: fin, f: fin, fc: done});
   // DB 칸: t 첫 접속 · a 최근 접속 · l 마지막 절 · f1 처음 108배 완성 · f 마지막 108배 완성 · c 그날 누적 절 · fc 그날 108배 완성 횟수
 }
-const BK = {ko: {p: "명", came: "완성", bows: "배", rec: "개의 기록", tot: "누적", times: "회"}, zh: {p: "人", came: "圓滿", bows: "拜", rec: " 筆紀錄", tot: "累計", times: "次"}, en: {p: " people", came: "done", bows: " bows", rec: " records", tot: "total", times: "×"}};
+const BK = {ko: {p: "명", came: "완성", bows: "배", rec: "개의 기록"}, zh: {p: "人", came: "圓滿", bows: "拜", rec: " 筆紀錄"}, en: {p: " people", came: "done", bows: " bows", rec: " records"}};
 const bk = k => (BK[LANG] || BK.ko)[k];
 let BOOK = {}, PAGE = 0, BOOK_OK = false;
 const PER = 10;
 function drawBook() {
   const rows = [];
-  const TOT = {};   // 12-09 이박사님 「기도 횟수는 전부 누적」: 사람마다 모든 날 합계(절 · 108배 완성)
-  for (const v of Object.values(BOOK)) for (const [k, x] of Object.entries(v || {})) if (x) { const o = TOT[k] || (TOT[k] = {c: 0, fc: 0}); o.c += x.c || 0; o.fc += x.f ? (x.fc != null ? x.fc : 1) : 0; }
-  for (const [d, v] of Object.entries(BOOK)) for (const [k, x] of Object.entries(v || {})) if (x && (x.c || 0) > 0) rows.push({...x, d, k});   // 방명록 = 그날 한 번이라도 절한 사람(하루 한 줄 · 그날 누적)
+  for (const [d, v] of Object.entries(BOOK)) for (const x of Object.values(v || {})) if (x && (x.c || 0) > 0) rows.push({...x, d});   // 방명록 = 그날 한 번이라도 절한 사람(하루 한 줄 · 그날 누적)
   const lastAt = x => Math.max(x.f || 0, x.l || 0, x.t || 0);   // 최근에 절하거나 마친 시각
   rows.sort((a, b) => b.d.localeCompare(a.d) || lastAt(b) - lastAt(a));   // 날짜도 그날 안에서도 최근 먼저   // 날짜(최근 먼저) → 그날 108배 마친 차례
   if (!rows.length) { $("guests").innerHTML = '<div style="color:var(--muted)">' + t("firstGuest") + '</div>'; return; }
@@ -896,7 +894,7 @@ function drawBook() {
   // 날짜마다 구분 줄 · 줄마다 그날 하루치 누적 절 수
   let lastD = "";
   const dayHead = d => { if (d === lastD) return ""; lastD = d; const dr = rows.filter(r => r.d === d); return `<div style="margin-top:8px;padding:3px 8px;border-radius:6px;background:#3a2a1c;color:var(--gold);font-weight:700;font-size:13px">📅 ${d.slice(0, 4)}.${+d.slice(4, 6)}.${+d.slice(6)} · 🙇 ${dr.length}${bk("p")} · 🏅 ${dr.filter(r => r.f).length}${bk("p")}</div>`; };
-  const list = rows.slice(PAGE * PER, PAGE * PER + PER).map(x => dayHead(x.d) + `<div style="display:flex;gap:6px;border-bottom:1px solid #3a2a1c;padding:4px"><span style="flex:1;min-width:0">🖋 <b style="color:var(--gold)">${esc(x.n)}</b> · ${x.c || 0}${bk("bows")} <span style="font-size:12px;color:var(--muted)">(${bk("tot")} <b style="color:var(--gold)">${(TOT[x.k] || {}).c.toLocaleString()}</b>${bk("bows")}${(TOT[x.k] || {}).fc ? " · 🏅" + TOT[x.k].fc + bk("times") : ""})</span>${x.f ? ' <span style="font-size:11px;background:var(--gold);color:var(--ink);border-radius:8px;padding:0 6px;font-weight:700">' + esc(t("fin")) + ((x.fc || 1) > 1 ? " ×" + x.fc : "") + '</span>' : ""}</span><span style="color:var(--muted);font-size:12px;white-space:nowrap">${hm(x.f || x.l || x.t)}${x.f ? " " + bk("came") : ""}</span></div>`).join("");
+  const list = rows.slice(PAGE * PER, PAGE * PER + PER).map(x => dayHead(x.d) + `<div style="display:flex;gap:6px;border-bottom:1px solid #3a2a1c;padding:4px"><span style="flex:1;min-width:0">🖋 <b style="color:var(--gold)">${esc(x.n)}</b> · ${x.c || 0}${bk("bows")}${x.f ? ' <span style="font-size:11px;background:var(--gold);color:var(--ink);border-radius:8px;padding:0 6px;font-weight:700">' + esc(t("fin")) + ((x.fc || 1) > 1 ? " ×" + x.fc : "") + '</span>' : ""}</span><span style="color:var(--muted);font-size:12px;white-space:nowrap">${hm(x.f || x.l || x.t)}${x.f ? " " + bk("came") : ""}</span></div>`).join("");
   const btn = (k, label, on) => `<button data-pg="${k}" style="font:inherit;font-size:13px;min-width:30px;padding:3px 8px;margin:2px;border-radius:8px;border:1px solid var(--gold);background:${on ? "var(--gold)" : "transparent"};color:${on ? "var(--ink)" : "var(--gold)"};cursor:pointer">${label}</button>`;
   let nav = ""; if (pages > 1) { nav = btn(Math.max(0, PAGE - 1), "‹"); for (let i = 0; i < pages; i++) nav += btn(i, i + 1, i === PAGE); nav += btn(Math.min(pages - 1, PAGE + 1), "›"); }
   $("guests").innerHTML = `<div style="color:var(--muted);font-size:12px;margin-bottom:4px">${rows.length}${bk("rec")}</div>` + list + (nav ? `<div style="text-align:center;margin-top:6px">${nav}</div>` : "");
