@@ -106,7 +106,7 @@
     const lk = x => x.ek + "_" + x.tag + (x.r ? "_" + x.r : ""), D = ALL.find(x => lk(x) === pick) || ALL[0];
     if (!box || !D) return;
     // 상대마다 탭(11-19 이박사님 「VIN 이랑은 탭으로 분리」)
-    const etabs = ALL.length > 1 ? '<div class="letabs">' + ALL.map(x => '<button data-le="' + esc(lk(x)) + '"' + (x === D ? ' class="on"' : '') + '>' + esc(x.ek + " · " + x.tag + (x.r ? " · " + x.r : "")) + '</button>').join("") + '</div>' : '';
+    const etabs = ALL.length > 1 ? '<div class="letabs">' + ALL.map(x => '<button data-le="' + esc(lk(x)) + '"' + (x === D ? ' class="on"' : '') + '>' + esc((x.r ? x.r + " · " : "") + x.ek + " · " + x.tag) + '</button>').join("") + '</div>' : '';
     const en = D.en, top = en.slice().sort((a, b) => b.mt - a.mt).slice(0, 30), ours = D.ours;
     const S = [stat(en), stat(top), stat(ours)];
     let h = etabs + '<div class="le"><h2>' + esc(f(t.h, D.ek, D.tag)) + '</h2><div class="d">' + esc(f(t.d, D.src, D.at)) + '</div>';
