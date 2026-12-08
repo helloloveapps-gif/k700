@@ -17,6 +17,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Malgun Gothi
 .langs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:10px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:12px}
 .langs button{font:inherit;font-size:12px;font-weight:600;min-height:32px;padding:0 2px;border-radius:8px;border:none;background:none;color:var(--sub);cursor:pointer}
 .langs button.on{background:var(--accent);color:#fff}
+@media (min-width:601px){.langs{position:sticky;top:8px;z-index:40;box-shadow:0 2px 8px rgba(0,0,0,.12)}}   /* 12-08 PC 에서만 위 언어 바 고정 */
 body.embed .langs,body.embed .hero h1{display:none}
 body.embed .hero{padding:10px 14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}

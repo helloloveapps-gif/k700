@@ -299,6 +299,7 @@ h1,h2,.sub,label,th,td,.msg{word-break:keep-all}
 }
 .topbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .topbar .langs{margin-bottom:0}
+@media (min-width:601px){.topbar{position:sticky;top:0;z-index:40;background:var(--bg);padding:8px 0;margin-top:-8px}}   /* 12-08 PC 에서만 위 메뉴바 고정 */
 #menuBtn{display:flex;align-items:center;gap:8px;font-weight:700}
 #menuBtn .ico{font-size:17px;line-height:1}
 .drawer{position:fixed;top:0;bottom:0;inset-inline-start:0;width:250px;max-width:82vw;background:var(--card);padding:16px 12px;box-shadow:6px 0 30px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:8px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
