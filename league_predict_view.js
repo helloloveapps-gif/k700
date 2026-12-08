@@ -1,0 +1,70 @@
+// 성검 리그 → 성검 예측(이박사님 12-09): 두 연맹 투력 비교. 자료는 league_predict.js(league_predict.py 가 MightPulse 에서 만든다)
+(function () {
+  const css = `
+#vLPredict .le{background:#0e1611;color:#d9e7d3;border:1px solid #2c4232;border-radius:14px;padding:14px;margin-bottom:12px}
+#vLPredict h2{margin:0 0 6px;font-size:17px;color:#e9d48a;border:none;padding:0}
+#vLPredict h3{margin:4px 0 8px;font-size:15px;color:#e9d48a}
+#vLPredict .d{font-size:12.5px;color:#9fb59a;margin-bottom:10px;line-height:1.5}
+#vLPredict .lescroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#vLPredict table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+#vLPredict th,#vLPredict td{padding:6px 8px;border-bottom:1px solid #22352a;text-align:right;white-space:nowrap}
+#vLPredict th{color:#9fb59a;font-weight:600;font-size:12px}
+#vLPredict td.nm,#vLPredict th.nm{text-align:left;white-space:normal;word-break:break-all}
+#vLPredict .w{color:#7ee08a;font-weight:800}
+#vLPredict .l{color:#ff8a80}
+#vLPredict .bar{display:flex;height:26px;border-radius:13px;overflow:hidden;margin:8px 0 4px;font-size:12px;font-weight:800}
+#vLPredict .bar i{display:flex;align-items:center;justify-content:center;font-style:normal;color:#fff;min-width:40px}
+#vLPredict .verdict{font-size:18px;font-weight:800;color:#e9d48a;margin:6px 0}
+#vLPredict .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+#vLPredict .tabs button{font:inherit;font-size:13px;padding:4px 12px;border-radius:14px;border:1px solid #2c4232;background:#0e1611;color:#9fb79a;cursor:pointer}
+#vLPredict .tabs button.on{background:#2f6b3d;color:#fff;border-color:#2f6b3d}`;
+  const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+  const T = {
+    ko: {title: "🔮 성검 예측", d: "두 연맹의 투력 비교입니다. 리그는 30명이 나가므로 투력 위 30명 기준으로 예상합니다. 투력만 본 예상이라 영웅 · 전략 · 참여에 따라 바뀝니다.", at: "자료 {0} · MightPulse", ver: "{0} 우세 (위 30명 투력 {1}% 많음)", even: "거의 같음", sum: "비교표", item: "항목", diff: "차이", t10: "위 10명 투력", t20: "위 20명 투력", t30: "위 30명 투력", all: "연맹 전체 투력", avg30: "위 30명 평균", top1: "1위 투력", mt30: "위 30명 시련 점수", tc70: "TG8(70레벨) 인원", kl30: "위 30명 처치", mem: "인원", h2h: "순위별 맞대결 (투력 순)", rank: "#", list: "{0} 명단 (투력 순)", nick: "닉네임", pw: "투력", mt: "시련", tc: "본진", kl: "처치", wins: "순위별 맞대결 {0} : {1}", none: "자료가 없습니다."},
+    en: {title: "🔮 Swordland prediction", d: "Power comparison of the two alliances. The league fields 30 players, so the forecast uses the top 30 by power. Power only — heroes, tactics and turnout can change it.", at: "Data {0} · MightPulse", ver: "{0} favored (top-30 power +{1}%)", even: "Nearly even", sum: "Comparison", item: "Item", diff: "Diff", t10: "Top 10 power", t20: "Top 20 power", t30: "Top 30 power", all: "Alliance total power", avg30: "Top 30 average", top1: "#1 power", mt30: "Top 30 trial score", tc70: "TG8 (Lv70) players", kl30: "Top 30 kills", mem: "Members", h2h: "Rank vs rank (by power)", rank: "#", list: "{0} roster (by power)", nick: "Name", pw: "Power", mt: "Trial", tc: "TC", kl: "Kills", wins: "Rank matchups {0} : {1}", none: "No data."},
+    zh: {title: "🔮 聖劍預測", d: "兩個聯盟的戰力比較。聯賽出戰 30 人，以戰力前 30 名預測。僅看戰力，英雄 · 戰術 · 出席會改變結果。", at: "資料 {0} · MightPulse", ver: "{0} 佔優（前 30 名戰力多 {1}%）", even: "幾乎相同", sum: "比較表", item: "項目", diff: "差距", t10: "前 10 名戰力", t20: "前 20 名戰力", t30: "前 30 名戰力", all: "聯盟總戰力", avg30: "前 30 名平均", top1: "第 1 名戰力", mt30: "前 30 名試煉分數", tc70: "TG8（70 級）人數", kl30: "前 30 名擊殺", mem: "人數", h2h: "名次對決（戰力順）", rank: "#", list: "{0} 名單（戰力順）", nick: "暱稱", pw: "戰力", mt: "試煉", tc: "主城", kl: "擊殺", wins: "名次對決 {0} : {1}", none: "沒有資料。"}
+  };
+  let LIST = 0;
+  const box = () => document.getElementById("vLPredict");
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
+  const f = (s, ...a) => a.reduce((x, v, i) => x.replace("{" + i + "}", v), s);
+  const big = n => n >= 1e9 ? (n / 1e9).toFixed(2) + "B" : n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : (n || 0).toLocaleString();
+  const num = n => (n || 0).toLocaleString();
+  const tg = v => { if (!v) return "—"; if (v <= 30) return "TC" + v; const t = Math.floor((v - 30) / 5), s = (v - 30) % 5; return t ? "TG" + t + (s ? "-" + s : "") : "TC30-" + s; };
+  const sum = (m, k, n) => m.slice(0, n).reduce((a, x) => a + (x[k] || 0), 0);
+  window.renderLPredict = function () {
+    const b = box(); if (!b) return;
+    const t = T[typeof LANG !== "undefined" && T[LANG] ? LANG : (LANG === "ko" ? "ko" : "en")] || T.ko;
+    const D = window.LEAGUE_PREDICT;
+    if (!D || !D.sides || D.sides.length < 2) { b.innerHTML = '<div class="le">' + t.none + '</div>'; return; }
+    const [A, B] = D.sides, nm = s => s.k + " " + s.tag;
+    const byMt = m => m.slice().sort((x, y) => y.mt - x.mt);
+    const rows = [
+      [t.mem, s => s.m.length, num],
+      [t.t10, s => sum(s.m, "pw", 10), big], [t.t20, s => sum(s.m, "pw", 20), big], [t.t30, s => sum(s.m, "pw", 30), big],
+      [t.avg30, s => Math.round(sum(s.m, "pw", 30) / Math.min(30, s.m.length || 1)), big],
+      [t.top1, s => (s.m[0] || {}).pw || 0, big], [t.all, s => sum(s.m, "pw", 999), big],
+      [t.mt30, s => sum(byMt(s.m), "mt", 30), num], [t.tc70, s => s.m.filter(x => x.tc >= 70).length, num],
+      [t.kl30, s => sum(s.m, "kl", 30), big]
+    ];
+    const a30 = sum(A.m, "pw", 30), b30 = sum(B.m, "pw", 30), win = a30 >= b30 ? A : B, pct = Math.abs(a30 - b30) / Math.min(a30, b30) * 100;
+    const aw = Math.round(a30 / (a30 + b30) * 100);
+    let wa = 0, wb = 0; for (let i = 0; i < 30; i++) { const x = A.m[i], y = B.m[i]; if (!x || !y) continue; if (x.pw >= y.pw) wa++; else wb++; }
+    let h = '<div class="le"><h2>' + t.title + ' — ' + esc(nm(A)) + ' vs ' + esc(nm(B)) + '</h2><div class="d">' + t.d + '<br>' + f(t.at, esc(D.at)) + '</div>';
+    h += '<div class="verdict">' + (pct < 1 ? t.even : f(t.ver, esc(nm(win)), pct.toFixed(1))) + '</div>';
+    h += '<div class="bar"><i style="width:' + aw + '%;background:#2f6b8f">' + esc(A.tag) + ' ' + aw + '%</i><i style="width:' + (100 - aw) + '%;background:#8f3b2f">' + esc(B.tag) + ' ' + (100 - aw) + '%</i></div>';
+    h += '<div class="d">' + f(t.wins, esc(A.tag) + ' ' + wa, wb + ' ' + esc(B.tag)) + '</div></div>';
+    h += '<div class="le"><h3>' + t.sum + '</h3><div class="lescroll"><table><tr><th class="nm">' + t.item + '</th><th>' + esc(nm(A)) + '</th><th>' + esc(nm(B)) + '</th><th>' + t.diff + '</th></tr>' +
+      rows.map(([lb, g, fm]) => { const x = g(A), y = g(B); return '<tr><td class="nm">' + lb + '</td><td' + (x > y ? ' class="w"' : '') + '>' + fm(x) + '</td><td' + (y > x ? ' class="w"' : '') + '>' + fm(y) + '</td><td>' + (x === y ? "0" : (x > y ? esc(A.tag) + " +" : esc(B.tag) + " +") + fm(Math.abs(x - y))) + '</td></tr>'; }).join("") + '</table></div></div>';
+    h += '<div class="le"><h3>' + t.h2h + '</h3><div class="lescroll"><table><tr><th>' + t.rank + '</th><th class="nm">' + esc(A.tag) + '</th><th>' + t.pw + '</th><th>' + t.pw + '</th><th class="nm">' + esc(B.tag) + '</th><th>' + t.diff + '</th></tr>';
+    for (let i = 0; i < 30; i++) { const x = A.m[i] || {}, y = B.m[i] || {}, d = (x.pw || 0) - (y.pw || 0);
+      h += '<tr><td>' + (i + 1) + '</td><td class="nm">' + esc(x.n || "—") + '</td><td' + (d >= 0 ? ' class="w"' : '') + '>' + big(x.pw) + '</td><td' + (d < 0 ? ' class="w"' : '') + '>' + big(y.pw) + '</td><td class="nm">' + esc(y.n || "—") + '</td><td class="' + (d >= 0 ? "w" : "l") + '">' + (d >= 0 ? esc(A.tag) : esc(B.tag)) + ' +' + big(Math.abs(d)) + '</td></tr>'; }
+    h += '</table></div></div>';
+    const S = D.sides[LIST] || A;
+    h += '<div class="le"><h3>' + f(t.list, esc(nm(S))) + ' (' + S.m.length + ')</h3><div class="tabs">' + D.sides.map((s, i) => '<button data-lp="' + i + '"' + (i === LIST ? ' class="on"' : '') + '>' + esc(nm(s)) + '</button>').join("") + '</div><div class="lescroll"><table><tr><th>#</th><th class="nm">' + t.nick + '</th><th>' + t.pw + '</th><th>' + t.mt + '</th><th>' + t.tc + '</th><th>' + t.kl + '</th></tr>' +
+      S.m.map((x, i) => '<tr><td>' + (i + 1) + '</td><td class="nm">' + esc(x.n) + '</td><td class="w">' + big(x.pw) + '</td><td>' + num(x.mt) + '</td><td>' + tg(x.tc) + '</td><td>' + big(x.kl) + '</td></tr>').join("") + '</table></div></div>';
+    b.innerHTML = h;
+    b.querySelectorAll("[data-lp]").forEach(x => x.onclick = () => { LIST = +x.dataset.lp; window.renderLPredict(); });
+  };
+})();
+if (typeof VIEW !== "undefined" && VIEW === "lpredict") window.renderLPredict();
