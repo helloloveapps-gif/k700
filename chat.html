@@ -368,7 +368,7 @@ let AI_RUN = 0; const AI_Q = [];
 // AI 번역은 기기에 기억해 둔다(새로고침 · 다시 열어도 한도를 쓰지 않게, 최근 600개)
 const AIC = (() => { try { return JSON.parse(store.get("chat_aic") || "{}"); } catch (e) { return {}; } })();
 let AIC_T = null;
-const aicPut = (k, v) => { delete AIC[k]; AIC[k] = v; const ks = Object.keys(AIC); ks.slice(0, Math.max(0, ks.length - 600)).forEach(x => delete AIC[x]); clearTimeout(AIC_T); AIC_T = setTimeout(() => store.set("chat_aic", JSON.stringify(AIC)), 500); };
+const aicPut = (k, v) => { delete AIC[k]; AIC[k] = v; const ks = Object.keys(AIC); ks.slice(0, Math.max(0, ks.length - 1500)).forEach(x => delete AIC[x]); clearTimeout(AIC_T); AIC_T = setTimeout(() => store.set("chat_aic", JSON.stringify(AIC)), 500); };
 // 12-01 구글 · MyMemory 번역도 기기에 기억(다시 접속해도 다시 번역 안 함, 최근 1500개) — AI 번역이 있으면 그게 먼저
 const GC = (() => { try { return JSON.parse(store.get("chat_gc") || "{}"); } catch (e) { return {}; } })();
 let GC_T = null;
@@ -389,6 +389,7 @@ function langOk(tl, out, src) {
 async function viaAI(text, tl, ctx) {
   if (AI_RUN >= 2) await new Promise(ok => AI_Q.push(ok));
   AI_RUN++;
+  if (Date.now() < AI_OFF) { AI_RUN--; const nx = AI_Q.shift(); if (nx) nx(); throw new Error("ai off"); }   // 12-09 줄 서 있던 글도 AI 가 쉬는 중이면 바로 구글로(한 글씩 9초 기다려 줄이 40초까지 밀렸다)
   const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 9000);   // 12-04 9초 넘으면 바로 구글로
   try {
     const r = await fetch(VOICE_API + "/voice/tr", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({t: text, tl, ctx: ctx || [], names: roomNames()}), signal: ac.signal});
@@ -410,7 +411,8 @@ async function gtx(q, tl) {
   try { return await gtx1(q, tl); } finally { G_RUN--; const nx = G_Q.shift(); if (nx) nx(); }
 }
 async function gtx1(q, tl) {
-  const r = await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" + encodeURIComponent(tl) + "&dt=t&q=" + encodeURIComponent(q));
+  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 8000);   // 12-09 걸린 요청이 자리(3개)를 붙잡지 않게
+  let r; try { r = await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" + encodeURIComponent(tl) + "&dt=t&q=" + encodeURIComponent(q), {signal: ac.signal}); } catch (e) { throw new Error("google timeout"); } finally { clearTimeout(tm); }
   if (!r.ok) throw new Error("google " + r.status);
   return ((await r.json())[0] || []).map(x => x[0]).join("");
 }
@@ -445,7 +447,7 @@ function translate(text, tl, sl, ctx, noAI, gctx) {
   if (AIC[key] && !langOk(tl, AIC[key], text)) delete AIC[key];   // 12-01 예전에 엉뚱한 말로 기억된 것 버림
   if (GC[key] && !langOk(tl, GC[key], text)) delete GC[key];
   if (AIC[key]) { trl("기기캐시ai", text, tl); return Promise.resolve(AIC[key]); }   // 전에 AI 로 번역해 둔 글은 다시 번역하지 않는다
-  if (noAI && GC[key]) { trl("기기캐시구글", text, tl); return Promise.resolve(GC[key]); }   // 옛 글: 전에 구글로 번역해 둔 것
+  if (GC[key]) { trl("기기캐시구글", text, tl); return Promise.resolve(GC[key]); }   // 12-09 이박사님 「한 번 번역하면 다시 안 되게」: 새 글이어도 저장된 번역이 있으면 그대로   // 옛 글: 전에 구글로 번역해 둔 것
   const t0 = Date.now(), note = (eng, err) => { TRS.push((eng || "?") + (err ? "!" : "") + Math.round((Date.now() - t0) / 100) / 10 + "s"); if (TRS.length > 12) TRS.shift(); };   // 11-22 진단용: 번역 걸린 시간
   const p = (async () => {
     // 11-18 순서 바꿈: 무료 구글 주소는 옛 엔진이라 대만 채팅 말투(이불 속 · 졸려?)를 딱딱하게 옮긴다 → 새 글은 AI(문맥 · 반말) 먼저, 막히면 구글
@@ -794,7 +796,8 @@ const aiFor = d => +d.dataset.ts > Math.min(OPENED, Date.now() - 30 * 60e3);
 const AI_IO = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
   if (!e.isIntersecting) return;
   const d = e.target; AI_IO.unobserve(d);
-  if (Date.now() < AI_OFF) return;
+  return;   // 12-09 이박사님 「한 번 번역하면 또 되지 않게」: 이미 보인 번역을 AI 로 다시 바꿔 끼우지 않는다(아래는 쓰지 않음)
+  if (Date.now() < AI_OFF || AI_RUN >= 2) return;
   const text = d.dataset.t, org = d.querySelector(".org");
   viaAI(text, me.l, ctxOf(d)).then(r => { if (d.dataset.t === text && !org.hidden && !org.classList.contains("fail")) org.textContent = r; }).catch(() => { AI_OFF = Date.now() + 15e3; });
 }), {root: $("log")}) : null;
@@ -811,7 +814,7 @@ async function trOnce(text, tl, sl, ctx, gctx) {
   const r = await Promise.race([ap.then(x => ({x}), () => ({x: null})), new Promise(ok => setTimeout(() => ok(null), 2500))]);
   if (r && r.x) return r.x;
   const g = await gp;
-  if (g && g.trim()) return g;
+  if (g && g.trim()) { gcPut(tl + "\u0001" + text, g); return g; }   // 12-09 띄운 구글 답을 저장 — 다음에 열어도 다시 번역하지 않는다
   return await Promise.race([ap, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 13000))]);   // 구글도 안 되면 AI · MyMemory 를 끝까지 기다림
 }
 async function render(d) {
@@ -822,9 +825,12 @@ async function render(d) {
   if (d.dataset.mine || d.dataset.l === me.l || text === "🖼️" || text === "🎤" || !/\p{L}/u.test(text)) { org.hidden = true; return; }   // 글자 없는 글(？ · 👀 · 710 · 00:50)은 번역할 것이 없다 — 「번역 중」에 멈춰 있던 것(11-12)
   org.hidden = false; org.innerHTML = '<span class="wait">' + esc(t("wait")) + '</span>';
   let done = false;
-  const fresh = aiFor(d) && !AIC[me.l + "\u0001" + text] && !TC.has(me.l + "\u0001" + text);   // 12-04 새 글만 trOnce(한 번만 표시)
+  const fresh = aiFor(d) && !AIC[me.l + "\u0001" + text] && !GC[me.l + "\u0001" + text] && !TC.has(me.l + "\u0001" + text);   // 12-04 새 글만 trOnce(한 번만 표시)
+  const job = fresh ? trOnce(text, me.l, d.dataset.l, ctxOf(d), gctxOf(d)) : translate(text, me.l, d.dataset.l, ctxOf(d), !aiFor(d), gctxOf(d));
+  // 12-09 「번역 실패가 뜬다」: 15초 뒤 실패를 띄워도 늦게 온 번역은 버리지 않고 그 자리에 채운다(방 열 때 글 40개가 줄 서면 25~40초 걸렸다)
+  job.then(r => { if (d.dataset.t !== text || !org.classList.contains("fail")) return; org.onclick = null; org.style.cursor = ""; org.classList.remove("fail"); if (r.trim() === text.trim()) org.hidden = true; else org.textContent = r; }, () => {});
   try {
-    const r = await Promise.race([fresh ? trOnce(text, me.l, d.dataset.l, ctxOf(d), gctxOf(d)) : translate(text, me.l, d.dataset.l, ctxOf(d), !aiFor(d), gctxOf(d)), new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 15000))]);   // 15초 넘게 답이 없으면 「번역 실패 ↻」(다시 누를 수 있게)
+    const r = await Promise.race([job, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 15000))]);   // 15초 넘게 답이 없으면 「번역 실패 ↻」(다시 누를 수 있게)
     done = true;
     if (r.trim() === text.trim()) org.hidden = true; else { org.hidden = false; org.textContent = r; }
   } catch (e) { done = true; if (org.textContent && !org.querySelector(".wait")) return; org.textContent = t("fail") + " ↻"; org.classList.add("fail"); org.style.cursor = "pointer"; org.onclick = () => { org.onclick = null; org.style.cursor = ""; render(d); }; }
