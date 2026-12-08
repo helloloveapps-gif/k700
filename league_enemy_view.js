@@ -151,6 +151,7 @@
     const enF = AF ? en.filter(x => x.a === AF) : en;
     h += '<div class="le"><h3>' + esc(f(t.list, D.tag)) + ' (' + enF.length + t.nm + ')</h3>' + afb + tabs + tbl(enF) + '</div>';
     h += '<div class="le"><h3>' + t.ol + '</h3>' + tabs + tbl(ours) + '</div>';
+    if (D.subs && D.subs.length) h += '<div class="le"><h3>' + ({ko: "우리 대체 인원", zh: "我方替補", en: "Our substitutes"}[typeof LANG !== "undefined" && LANG] || "우리 대체 인원 · Subs") + ' (' + D.subs.length + ')</h3>' + tbl(D.subs) + '</div>';
     box.innerHTML = h;
     box.querySelectorAll("[data-le]").forEach(b => b.onclick = () => { try { localStorage.setItem("le_pick", b.dataset.le); } catch (e) {} window.renderLEnemy(); });
     box.querySelectorAll(".tabs button[data-s]").forEach(b => b.onclick = () => { SORT = b.dataset.s; renderLEnemy(); });
