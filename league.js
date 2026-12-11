@@ -295,6 +295,15 @@
     return '<details class="rl"><summary>' + st("rules") + '</summary><ul>' + li.map(x => '<li>' + esc(x) + '</li>').join("") + '</ul><table class="bt"><tr>' + st("bTh").map(h => '<th>' + esc(h) + '</th>').join("") + '</tr>' + rows + '</table></details>';
   }
 
+  // 지도 이름표: 집결장 이름 + 짝 서브 집결장(파트너) 이름. 너무 길면 줄임
+  const shortN = n => { n = String(n || "").replace(/[\u1D00-\u1DBF\u02B0-\u02FF]/g, "").trim(); return n.length > 11 ? n.slice(0, 10) + "…" : n; };
+  const pairOf = (L, k) => { const i = roleOf(L, "lead").indexOf(k); return i < 0 ? "" : (roleOf(L, "sub")[i] || ""); };
+  const nameTag = (L, k, x, y, color) => {
+    const a = shortN(who(k).n), pk = pairOf(L, k), b = pk ? shortN(who(pk).n) : "";
+    if (!a) return "";
+    const t = (yy, txt, fs, fill) => '<text x="' + x + '" y="' + yy + '" text-anchor="middle" font-size="' + fs + '" font-weight="900" fill="' + fill + '" stroke="#1b1208" stroke-width="4" paint-order="stroke">' + esc(txt) + '</text>';
+    return '<g class="lgNm" pointer-events="none">' + t(y, a, 13, color) + (b ? t(y + 14, "↔ " + b, 11, "#ffd8a8") : "") + '</g>';
+  };
   function mapSvg(L, A) {
     const ph = PH(L)[SP], ko = LANG === "ko", US = SD ? RED : BLUE, THEM = SD ? BLUE : RED;
     const lead = A.R.map(r => r.l.k);
@@ -335,7 +344,7 @@
     });
     // 공격 좌표: 아군 진입 지점에서 목표까지 화살표 + 번호
     const stack = {};
-    const tgt = (k, n, color) => {
+    const tgt = (k, n, color, nm) => {
       const t = ph.t[k];
       if (!t) return;
       const b = t.b && B.find(x => x.id === t.b), x = b ? b.x : +t.x, y = b ? b.y : +t.y;
@@ -349,8 +358,9 @@
       if (!b) s += '<g stroke="' + color + '" stroke-width="4"><line x1="' + (x - 16) + '" y1="' + y + '" x2="' + (x + 16) + '" y2="' + y + '"/><line x1="' + x + '" y1="' + (y - 16) + '" x2="' + x + '" y2="' + (y + 16) + '"/></g><circle cx="' + x + '" cy="' + y + '" r="10" fill="none" stroke="' + color + '" stroke-width="4"/>';
       const bx = x + 30 + (j - 1) * 30, by = y - 34;
       s += '<circle cx="' + bx + '" cy="' + by + '" r="15" fill="' + color + '" stroke="#1b1208" stroke-width="3"/><text x="' + bx + '" y="' + (by + 6.5) + '" text-anchor="middle" font-size="' + (String(n).length > 1 ? 12 : 18) + '" font-weight="900" fill="#1b1208">' + n + '</text>';
+      if (nm) s += nameTag(L, k, bx, by - 36, color);
     };
-    if (!PLAY.on) { lead.forEach((k, i) => tgt(k, i + 1, LC[i % LC.length])); tgt("solo", "S", "#dee2e6"); roleOf(L, "gather").forEach((k, i) => tgt(k, st("gl") + (i + 1), "#63e6be")); }
+    if (!PLAY.on) { lead.forEach((k, i) => tgt(k, i + 1, LC[i % LC.length], 1)); tgt("solo", "S", "#dee2e6"); roleOf(L, "gather").forEach((k, i) => tgt(k, st("gl") + (i + 1), "#63e6be")); }
     return s + '<g id="lgOv"></g></svg>';
   }
 
@@ -511,7 +521,7 @@
     G.forEach((g, i) => {
       const {p, moving} = posAt(g, t), dim = mine && mine !== g, off = (G.filter((x, j) => j < i && Math.hypot(posAt(x, t).p[0] - p[0], posAt(x, t).p[1] - p[1]) < 8).length) * 26;
       const x = p[0] + off, y = p[1] - (moving ? 0 : 30);
-      h += '<g opacity="' + (dim ? .55 : 1) + '"><circle cx="' + x + '" cy="' + y + '" r="' + (mine === g ? 19 : 15) + '" fill="' + g.c + '" stroke="#1b1208" stroke-width="3"/><text x="' + x + '" y="' + (y + 6.5) + '" text-anchor="middle" font-size="' + (String(g.n).length > 1 ? 12 : 18) + '" font-weight="900" fill="#1b1208">' + g.n + '</text></g>';
+      h += '<g opacity="' + (dim ? .55 : 1) + '"><circle cx="' + x + '" cy="' + y + '" r="' + (mine === g ? 19 : 15) + '" fill="' + g.c + '" stroke="#1b1208" stroke-width="3"/><text x="' + x + '" y="' + (y + 6.5) + '" text-anchor="middle" font-size="' + (String(g.n).length > 1 ? 12 : 18) + '" font-weight="900" fill="#1b1208">' + g.n + '</text>' + (typeof g.n === "number" && mine !== g ? nameTag(L, g.k, x, y - 36, g.c) : "") + '</g>';
       if (mine === g) h += '<g><path d="M' + x + ' ' + (y - 22) + ' l-9 -12 h18 z" fill="#fff"/><rect x="' + (x - 44) + '" y="' + (y - 62) + '" width="88" height="28" rx="14" fill="#fff"/><text x="' + x + '" y="' + (y - 42) + '" text-anchor="middle" font-size="16" font-weight="900" fill="#1b1208">' + st("me") + '</text></g>';
     });
     const CP = ((LSG() || {}).captions || []).find(c => c.a <= t && t < c.b);
