@@ -301,8 +301,12 @@
   const nameTag = (L, k, x, y, color) => {
     const a = shortN(who(k).n), pk = pairOf(L, k), b = pk ? shortN(who(pk).n) : "";
     if (!a) return "";
-    const t = (yy, txt, fs, fill) => '<text x="' + x + '" y="' + yy + '" text-anchor="middle" font-size="' + fs + '" font-weight="900" fill="' + fill + '" stroke="#1b1208" stroke-width="4" paint-order="stroke">' + esc(txt) + '</text>';
-    return '<g class="lgNm" pointer-events="none">' + t(y, a, 13, color) + (b ? t(y + 14, "↔ " + b, 11, "#ffd8a8") : "") + '</g>';
+    // 번호 동그라미(x, y) 오른쪽에 붙인다 — 오른쪽 끝이면 왼쪽으로
+    const w = Math.max(a.length * 9.5, b ? (b.length + 2) * 8.2 : 0) + 14, h = b ? 36 : 22, left = x + 20 + w > MW - 4;
+    const rx = left ? x - 20 - w : x + 20, ry = y - 11, tx = rx + 7;
+    const t = (yy, txt, fs, fill) => '<text x="' + tx + '" y="' + yy + '" font-size="' + fs + '" font-weight="900" fill="' + fill + '">' + esc(txt) + '</text>';
+    return '<g class="lgNm" pointer-events="none"><rect x="' + rx + '" y="' + ry + '" width="' + w + '" height="' + h + '" rx="7" fill="rgba(20,12,4,.82)" stroke="' + color + '" stroke-width="2"/>' +
+      t(ry + 16, a, 15, color) + (b ? t(ry + 31, "↔ " + b, 13, "#ffe8cc") : "") + '</g>';
   };
   function mapSvg(L, A) {
     const ph = PH(L)[SP], ko = LANG === "ko", US = SD ? RED : BLUE, THEM = SD ? BLUE : RED;
@@ -358,7 +362,7 @@
       if (!b) s += '<g stroke="' + color + '" stroke-width="4"><line x1="' + (x - 16) + '" y1="' + y + '" x2="' + (x + 16) + '" y2="' + y + '"/><line x1="' + x + '" y1="' + (y - 16) + '" x2="' + x + '" y2="' + (y + 16) + '"/></g><circle cx="' + x + '" cy="' + y + '" r="10" fill="none" stroke="' + color + '" stroke-width="4"/>';
       const bx = x + 30 + (j - 1) * 30, by = y - 34;
       s += '<circle cx="' + bx + '" cy="' + by + '" r="15" fill="' + color + '" stroke="#1b1208" stroke-width="3"/><text x="' + bx + '" y="' + (by + 6.5) + '" text-anchor="middle" font-size="' + (String(n).length > 1 ? 12 : 18) + '" font-weight="900" fill="#1b1208">' + n + '</text>';
-      if (nm) s += nameTag(L, k, bx, by - 36, color);
+      if (nm) s += nameTag(L, k, bx, by, color);
     };
     if (!PLAY.on) { lead.forEach((k, i) => tgt(k, i + 1, LC[i % LC.length], 1)); tgt("solo", "S", "#dee2e6"); roleOf(L, "gather").forEach((k, i) => tgt(k, st("gl") + (i + 1), "#63e6be")); }
     return s + '<g id="lgOv"></g></svg>';
@@ -521,7 +525,7 @@
     G.forEach((g, i) => {
       const {p, moving} = posAt(g, t), dim = mine && mine !== g, off = (G.filter((x, j) => j < i && Math.hypot(posAt(x, t).p[0] - p[0], posAt(x, t).p[1] - p[1]) < 8).length) * 26;
       const x = p[0] + off, y = p[1] - (moving ? 0 : 30);
-      h += '<g opacity="' + (dim ? .55 : 1) + '"><circle cx="' + x + '" cy="' + y + '" r="' + (mine === g ? 19 : 15) + '" fill="' + g.c + '" stroke="#1b1208" stroke-width="3"/><text x="' + x + '" y="' + (y + 6.5) + '" text-anchor="middle" font-size="' + (String(g.n).length > 1 ? 12 : 18) + '" font-weight="900" fill="#1b1208">' + g.n + '</text>' + (typeof g.n === "number" && mine !== g ? nameTag(L, g.k, x, y - 36, g.c) : "") + '</g>';
+      h += '<g opacity="' + (dim ? .55 : 1) + '"><circle cx="' + x + '" cy="' + y + '" r="' + (mine === g ? 19 : 15) + '" fill="' + g.c + '" stroke="#1b1208" stroke-width="3"/><text x="' + x + '" y="' + (y + 6.5) + '" text-anchor="middle" font-size="' + (String(g.n).length > 1 ? 12 : 18) + '" font-weight="900" fill="#1b1208">' + g.n + '</text>' + (typeof g.n === "number" && mine !== g ? nameTag(L, g.k, x, y, g.c) : "") + '</g>';
       if (mine === g) h += '<g><path d="M' + x + ' ' + (y - 22) + ' l-9 -12 h18 z" fill="#fff"/><rect x="' + (x - 44) + '" y="' + (y - 62) + '" width="88" height="28" rx="14" fill="#fff"/><text x="' + x + '" y="' + (y - 42) + '" text-anchor="middle" font-size="16" font-weight="900" fill="#1b1208">' + st("me") + '</text></g>';
     });
     const CP = ((LSG() || {}).captions || []).find(c => c.a <= t && t < c.b);
