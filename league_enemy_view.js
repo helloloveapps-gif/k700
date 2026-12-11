@@ -106,7 +106,11 @@
     const lk = x => x.ek + "_" + x.tag + (x.r ? "_" + x.r : ""), D = ALL.find(x => lk(x) === pick) || ALL[0];
     if (!box || !D) return;
     // 상대마다 탭(11-19 이박사님 「VIN 이랑은 탭으로 분리」)
-    const etabs = ALL.length > 1 ? '<div class="letabs">' + ALL.map(x => '<button data-le="' + esc(lk(x)) + '"' + (x === D ? ' class="on"' : '') + '>' + esc((x.r ? x.r + " · " : "") + x.ek + " · " + x.tag) + '</button>').join("") + '</div>' : '';
+    // 라운드 결과(12-12 이박사님 「1,2,3,5 이기고 4라운드만 졌다」) — 생성 파일과 따로 둔다
+    const RES = { "1R": "W", "2R": "W", "3R": "W", "4R": "L", "5R": "W" };
+    const rs = x => RES[x.r] === "W" ? "✅승 " : RES[x.r] === "L" ? "❌패 " : "";
+    const nW = Object.values(RES).filter(v => v === "W").length, nL = Object.values(RES).filter(v => v === "L").length;
+    const etabs = ALL.length > 1 ? '<div class="letabs">' + ALL.map(x => '<button data-le="' + esc(lk(x)) + '"' + (x === D ? ' class="on"' : '') + '>' + esc(rs(x) + (x.r ? x.r + " · " : "") + x.ek + " · " + x.tag) + '</button>').join("") + '<span style="margin-left:8px;font-weight:700">' + esc("전적 " + nW + "승 " + nL + "패") + '</span></div>' : '';
     const en = D.en, top = en.slice().sort((a, b) => b.mt - a.mt).slice(0, 30), ours = D.ours;
     const S = [stat(en), stat(top), stat(ours)];
     let h = etabs + '<div class="le"><h2>' + esc(f(t.h, D.ek, D.tag)) + '</h2><div class="d">' + esc(f(t.d, D.src, D.at)) + '</div>';
