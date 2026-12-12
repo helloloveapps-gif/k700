@@ -817,6 +817,16 @@ async function trOnce(text, tl, sl, ctx, gctx) {
   if (g && g.trim()) { gcPut(tl + "\u0001" + text, g); return g; }   // 12-09 띄운 구글 답을 저장 — 다음에 열어도 다시 번역하지 않는다
   return await Promise.race([ap, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 13000))]);   // 구글도 안 되면 AI · MyMemory 를 끝까지 기다림
 }
+// 12-13 이박사님 「폰이랑 PC 번역이 다르다」: 처음 나온 번역을 서버(rooms/{방}/tr/{글}/{언어})에 한 번만 저장하고 모든 기기가 그것을 쓴다
+const shRef = d => (typeof cur !== "undefined" && cur && cur.key && d.id && d.id.startsWith("m_")) ? db.ref("rooms/" + cur.key + "/tr/" + d.id.slice(2) + "/" + String(me.l).replace(/[.#$\[\]\/]/g, "_")) : null;
+async function shGet(d) {
+  const r = shRef(d); if (!r) return null;
+  try { const s = await Promise.race([r.once("value"), new Promise(ok => setTimeout(() => ok(null), 1500))]); const v = s && s.val(); return typeof v === "string" && v ? v : null; } catch (e) { return null; }
+}
+function shPut(d, v) {   // 먼저 저장된 것이 있으면 그것을 돌려준다(먼저 번역한 기기 것이 기준)
+  const r = shRef(d); if (!r || typeof v !== "string" || !v.trim() || v.length > 2000) return Promise.resolve(v);
+  return r.transaction(x => x == null ? v : undefined).then(res => { const w = res && res.snapshot && res.snapshot.val(); return typeof w === "string" && w ? w : v; }, () => v);
+}
 async function render(d) {
   const text = d.dataset.t, tx = d.querySelector(".tx"), org = d.querySelector(".org");
   tx.textContent = text; org.classList.remove("fail");
@@ -826,7 +836,10 @@ async function render(d) {
   org.hidden = false; org.innerHTML = '<span class="wait">' + esc(t("wait")) + '</span>';
   let done = false;
   const fresh = aiFor(d) && !AIC[me.l + "\u0001" + text] && !GC[me.l + "\u0001" + text] && !TC.has(me.l + "\u0001" + text);   // 12-04 새 글만 trOnce(한 번만 표시)
-  const job = fresh ? trOnce(text, me.l, d.dataset.l, ctxOf(d), gctxOf(d)) : translate(text, me.l, d.dataset.l, ctxOf(d), !aiFor(d), gctxOf(d));
+  const sh = await shGet(d);   // 서버에 저장된 번역이 있으면 그것만(기기마다 같게)
+  if (d.dataset.t !== text) return;
+  if (sh) { if (sh.trim() === text.trim()) org.hidden = true; else org.textContent = sh; return; }
+  const job = (fresh ? trOnce(text, me.l, d.dataset.l, ctxOf(d), gctxOf(d)) : translate(text, me.l, d.dataset.l, ctxOf(d), !aiFor(d), gctxOf(d))).then(r => shPut(d, r));
   // 12-09 「번역 실패가 뜬다」: 15초 뒤 실패를 띄워도 늦게 온 번역은 버리지 않고 그 자리에 채운다(방 열 때 글 40개가 줄 서면 25~40초 걸렸다)
   job.then(r => { if (d.dataset.t !== text || !org.classList.contains("fail")) return; org.onclick = null; org.style.cursor = ""; org.classList.remove("fail"); if (r.trim() === text.trim()) org.hidden = true; else org.textContent = r; }, () => {});
   try {
@@ -1732,7 +1745,7 @@ $("cWipe").onclick = async () => {
   const key = keyOf(id); if (!key) { $("cErr").textContent = t("wipeKey"); return; }
   if (!confirm(fm(t("wipeQ"), roomName(id, r)))) return;
   try {
-    await db.ref("rooms/" + key).update({msgs: null, img: null, audio: null, caps: null});
+    await db.ref("rooms/" + key).update({msgs: null, img: null, audio: null, caps: null, tr: null});
     if (cur && cur.id === id) $("log").innerHTML = '<div class="empty" id="empty">' + esc(t("empty")) + '</div>';
     hide("mCfg");
   } catch (e) { $("cErr").textContent = String(e.message || e); }
