@@ -1624,8 +1624,8 @@ async function sendImage(file) {
     if (cap) { $("msg").value = ""; grow(); }
   } catch (e) { alert(String(e.message || e)); }
 }
-// 12-04 이박사님 「채팅창에 mp4 등 영상」: 영상은 우리 서버(LoveApps Vid.cs)에 그대로 올리고 글에는 번호(vd)만. 100MB 까지 · 14일 보관 · 채팅 안 <video> 로 재생
-const VID_T = {big: {ko: "영상은 100MB 까지 올릴 수 있어요", "zh-TW": "影片最大 100MB", "zh-CN": "视频最大 100MB", en: "Videos can be up to 100MB"},
+// 12-04 이박사님 「채팅창에 mp4 등 영상」: 영상은 우리 서버(LoveApps Vid.cs)에 그대로 올리고 글에는 번호(vd)만. 4GB 까지(12-25 100MB 제한 풀음) · 14일 보관 · 채팅 안 <video> 로 재생
+const VID_T = {big: {ko: "영상은 4GB 까지 올릴 수 있어요", "zh-TW": "影片最大 4GB", "zh-CN": "视频最大 4GB", en: "Videos can be up to 4GB"},
   up: {ko: "🎬 영상 올리는 중", "zh-TW": "🎬 影片上傳中", "zh-CN": "🎬 视频上传中", en: "🎬 Uploading video"},
   fail: {ko: "영상을 올리지 못했어요", "zh-TW": "影片上傳失敗", "zh-CN": "视频上传失败", en: "Video upload failed"}};
 const vidT = k => VID_T[k][me.l] || VID_T[k].ko;
@@ -1633,7 +1633,7 @@ const isVid = f => f && (/^video\//.test(f.type) || /\.(mp4|mov|m4v|webm)$/i.tes
 const sendFile = f => isVid(f) ? sendVideo(f) : sendImage(f);
 function sendVideo(file) {
   if (!file || !curRef || !me.n) return;
-  if (file.size > 100 * 1024 * 1024) { alert(vidT("big")); return; }
+  if (file.size > 4294901759) { alert(vidT("big")); return; }
   const cap = $("msg").value.trim().slice(0, 1000), bar = $("vidUp");
   bar.hidden = false; bar.textContent = vidT("up") + " 0%";
   const x = new XMLHttpRequest();
