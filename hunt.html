@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Winter Treasure Hunt</title>
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f4efe2;--ink:#1b1208;--card:#fffaf0;--sub:#6b5a44;--gold:#f2b92c;--line:#1b1208;--ice:36,87,197}
+@media (prefers-color-scheme:dark){:root{--bg:#14110c;--ink:#f1e8d6;--card:#1f1a12;--sub:#b3a184;--line:#f1e8d6;--ice:122,165,255}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Noto Sans KR","Malgun Gothic","Microsoft JhengHei",system-ui,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+.top{display:flex;align-items:center;gap:8px}
+.top h1{margin:0;font-size:21px;flex:1;min-width:0}
+.top a,.top select{border:2px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:700;padding:4px 10px;text-decoration:none;cursor:pointer}
+.how{margin:10px 0;font-size:15px}
+.how b.g{background:var(--gold);color:#1b1208;border-radius:5px;padding:0 6px}
+.nav{position:sticky;top:0;z-index:2;background:var(--bg);display:grid;grid-template-columns:repeat(10,1fr);gap:4px;padding:8px 0}
+.nav a{border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);text-align:center;font-weight:800;font-size:14px;padding:4px 0;text-decoration:none}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-top:6px}
+.st{background:var(--card);border:2.5px solid var(--line);border-radius:12px;padding:12px;scroll-margin-top:88px;min-width:0}
+.st h2{margin:0;font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.st h2 span{background:var(--gold);color:#1b1208;border-radius:8px;padding:1px 10px;font-size:16px}
+.pcs{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0;min-height:36px}
+.pc{display:grid;gap:2px}
+.pc i{width:10px;height:10px;border-radius:2px}.pc i.f{background:var(--ink)}
+.bd{direction:ltr;display:grid;gap:3px;margin:0 auto}
+.bd span{display:grid;place-items:center;font-size:12px;color:var(--sub);font-weight:700}
+.bd b{display:grid;place-items:center;aspect-ratio:1;border-radius:6px;font-size:13px;border:1px solid rgba(var(--ice),.55);position:relative}
+.bd b.best{background:var(--gold)!important;color:#1b1208;border:2.5px solid var(--line);font-weight:900}
+.bd b small{position:absolute;right:3px;top:0;font-size:9px;font-weight:800}
+.src{color:var(--sub);font-size:13px;margin-top:16px}.src a{color:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="index.html">←</a><h1 id="tTitle"></h1><select id="lang" aria-label="language"></select></div>
+  <div class="how" id="how"></div>
+  <div class="nav" id="nav"></div>
+  <div class="list" id="list"></div>
+  <div class="src" id="src"></div>
+</div>
+<script>
+// 겨울 보물찾기 1~20단계(12-24) — 한 줄 = 단계|가로x세로|칸:확률(! 첫 삽, * 두 번 파는 칸)|보물 모양(/ 줄바꿈)
+// 확률은 놓일 수 있는 모든 배치를 똑같이 보고 센 값. 판·보물 모양 출처 ks-toolkit.com
+const D = `1|4x4|C1:31 A2:31 B2!:69 C2:69 B3:69 C3:69 D3:31 B4:31|1/1 1/1
+2|4x4|A1:25 D1:25 A2!:75 B2:75 C2:75 D2:75 A3:75 B3:75 C3:75 D3:75 A4:25 D4:25|11/11 1/1/1
+3|5x5|B1:13 D1:13 A2:13 B2:75 C2:75 D2:75 E2:13 B3:75 C3*!:100 D3:75 A4:13 B4:75 C4:75 D4:75 E4:13 B5:13 D5:13|11/11 1/1/1/1
+4|5x5|A1:18 B1:29 C1:37 D1:29 E1:18 A2:29 B2:44 C2!:53 D2:44 E2:29 A3:37 B3:53 C3*:58 D3:53 E3:37 A4:29 B4:44 C4:53 D4:44 E4:29 A5:18 B5:29 C5:37 D5:29 E5:18|11/11/11 1/1/1
+5|8x4|A1:51 B1:36 C1:61 D1!:65 E1:65 F1:61 G1:36 H1:51 A2:45 C2:43 D2:49 E2:49 F2:43 H2:45 A3:45 C3:43 D3:49 E3:49 F3:43 H3:45 A4:51 B4:36 C4:61 D4:65 E4:65 F4:61 G4:36 H4:51|1/1/1/1 111 1/1/1 1111
+6|6x4|A1:31 B1:23 C1:65 D1:65 E1:23 F1:31 A2:30 C2!:100 D2:100 F2:30 A3:30 C3:100 D3:100 F3:30 A4:31 B4:23 C4:65 D4:65 E4:23 F4:31|11/11/11 1/1 11
+7|5x5|A1!:38 C1:38 E1:38 B2:38 D2:38 A3:38 C3:38 E3:38 B4:38 D4:38 A5:38 C5:38 E5:38|1 1 1 1 1
+8|7x7|A1:60 B1:30 C1:30 E1:30 F1:30 G1:60 A2:30 G2:30 A3:30 C3:55 D3:65 E3:55 G3:30 C4:65 D4*!:100 E4:65 A5:30 C5:55 D5:65 E5:55 G5:30 A6:30 G6:30 A7:60 B7:30 C7:30 E7:30 F7:30 G7:60|11/11 1/1/1 111 1/1/1
+9|4x4|A1:66 B1:76 C1:76 D1:66 A2:76 B2!:81 C2:81 D2:76 A3:76 B3:81 C3:81 D3:76 A4:66 B4:76 C4:76 D4:66|11/11 11 11 1/1 1/1
+10|7x7|A1:52 B1:32 C1:28 E1:28 F1:32 G1:52 A2:32 G2:32 A3:28 C3:54 D3:72 E3:54 G3:28 C4:72 D4*!:100 E4:72 A5:28 C5:54 D5:72 E5:54 G5:28 A6:32 G6:32 A7:52 B7:32 C7:28 E7:28 F7:32 G7:52|111/110 111 111 1/1
+11|7x7|A1!:2 B1:2 C1:2 D1:2 E1:2 F1:2 G1:2 A2:2 B2:2 C2:2 D2:2 E2:2 F2:2 G2:2 A3:2 B3:2 C3:2 D3:2 E3:2 F3:2 G3:2 A4:2 B4:2 C4:2 D4:2 E4:2 F4:2 G4:2 A5:2 B5:2 C5:2 D5:2 E5:2 F5:2 G5:2 A6:2 B6:2 C6:2 D6:2 E6:2 F6:2 G6:2 A7:2 B7:2 C7:2 D7:2 E7:2 F7:2 G7:2|1
+12|4x6|A1:30 B1:46 C1:46 D1:30 A2:50 B2!:70 C2:70 D2:50 A3:45 B3:59 C3:59 D3:45 A4:45 B4:59 C4:59 D4:45 A5:50 B5:70 C5:70 D5:50 A6:30 B6:46 C6:46 D6:30|11/11 11/11 11/11
+13|4x6|A1:33 B1:41 C1:41 D1:33 A2:51 B2:60 C2:60 D2:51 A3:52 B3!:63 C3:63 D3:52 A4:52 B4:63 C4:63 D4:52 A5:51 B5:60 C5:60 D5:51 A6:33 B6:41 C6:41 D6:33|10/10/11/11 0011/1111
+14|6x4|A1:62 B1:76 C1:81 D1:81 E1:76 F1:62 A2:82 B2:84 C2!:90 D2:90 E2:84 F2:82 A3:82 B3:84 C3:90 D3:90 E3:84 F3:82 A4:62 B4:76 C4:81 D4:81 E4:76 F4:62|111/111/111 1/1/1 1/1/1 11 1/1
+15|8x4|A1:47 B1:55 C1:62 D1:64 E1:64 F1:62 G1:55 H1:47 A2:57 B2:63 C2!:65 D2:62 E2:62 F2:65 G2:63 H2:57 A3:57 B3:63 C3:65 D3:62 E3:62 F3:65 G3:63 H3:57 A4:47 B4:55 C4:62 D4:64 E4:64 F4:62 G4:55 H4:47|11/11/01 1/1/1/1 1111 111 1/1/1
+16|6x4|A1:68 B1:52 C1:84 D1:84 E1:52 F1:68 A2:57 C2!:89 D2:89 F2:57 A3:57 C3:89 D3:89 F3:57 A4:68 B4:52 C4:84 D4:84 E4:52 F4:68|11/11 1111 1/1/1/1 11
+17|6x7|A1:32 B1:35 C1:72 D1:72 E1:35 F1:32 A2:31 C2:58 D2:58 F2:31 A3:46 C3:47 D3:47 F3:46 A4!:77 B4:56 C4:69 D4:69 E4:56 F4:77 A5:69 B5:68 C5:63 D5:63 E5:68 F5:69 A6:56 B6:51 E6:51 F6:56 A7:49 B7:62 C7:59 D7:59 E7:62 F7:49|10/10/11/11 10/10/11/11 1/1/1/1 1111
+18|6x7|A1:15 B1:25 C1:28 D1:28 E1:25 F1:15 A2:25 B2:40 C2:45 D2:45 E2:40 F2:25 A3:28 B3:44 C3!:45 D3:45 E3:44 F3:28 A4:27 B4:42 C4:42 D4:42 E4:42 F4:27 A5:28 B5:44 C5:45 D5:45 E5:44 F5:28 A6:25 B6:40 C6:45 D6:45 E6:40 F6:25 A7:15 B7:25 C7:28 D7:28 E7:25 F7:15|111/111 01/01/11 111/001
+19|7x7|A1:15 B1:32 C1:33 D1:28 E1:33 F1:32 G1:15 A2:32 B2*:56 C2!:46 D2:32 E2:46 F2*:56 G2:32 A3:33 B3:46 C3:23 E3:23 F3:46 G3:33 A4:28 B4:32 F4:32 G4:28 A5:33 B5:46 C5:23 E5:23 F5:46 G5:33 A6:32 B6*:56 C6:46 D6:32 E6:46 F6*:56 G6:32 A7:15 B7:32 C7:33 D7:28 E7:33 F7:32 G7:15|11/11/01 111/110 11/11/01
+20|8x7|A1:38 B1:38 C1:56 D1:74 E1:74 F1:56 G1:38 H1:38 A2:41 H2:41 A3:64 C3:40 D3:57 E3:57 F3:40 H3:64 A4!:82 C4:33 D4:67 E4:67 F4:33 H4:82 A5:64 C5:40 D5:57 E5:57 F5:40 H5:64 A6:41 H6:41 A7:38 B7:38 C7:56 D7:74 E7:74 F7:56 G7:38 H7:38|11/11 1/1/1/1 1111 1/1/1/1 1111`.trim().split("\n");
+const T = {
+  ko: {name: "한국어", title: "⛏ 겨울 보물찾기 1~20단계", st: n => n + "단계", first: "첫 삽",
+    how: '<b class="g">금색 칸</b>부터 파세요. 숫자는 보물이 있을 확률(%)이고, 위쪽 모양이 묻힌 보물입니다.<br>보물 자리는 판마다 바뀝니다. ×2 칸은 삽을 두 번 써야 합니다.', src: "판과 보물 모양 출처", tool: "이어서 팔 칸 계산하기"},
+  en: {name: "English", title: "⛏ Winter Treasure Hunt 1–20", st: n => "Stage " + n, first: "Dig first",
+    how: 'Start with the <b class="g">gold square</b>. Numbers show the chance (%) of treasure; the shapes on top are what is buried.<br>Treasure spots change every board. ×2 squares need two shovels.', src: "Board and treasure shapes from", tool: "Find the next dig"},
+  zh: {name: "繁體中文", title: "⛏ 冬季尋寶 1–20 關", st: n => "第 " + n + " 關", first: "先挖",
+    how: '從<b class="g">金色格</b>開始挖。數字是有寶藏的機率(%)，上方圖形是埋藏的寶藏。<br>寶藏位置每次不同。×2 的格子要挖兩次。', src: "棋盤與寶藏形狀來源", tool: "計算下一格"},
+  ar: {name: "العربية", title: "⛏ البحث عن كنز الشتاء 1–20", st: n => "المرحلة " + n, first: "احفر أولًا",
+    how: 'ابدأ <b class="g">بالمربع الذهبي</b>. الأرقام هي احتمال وجود الكنز (%)، والأشكال في الأعلى هي الكنوز المدفونة.<br>تتغير أماكن الكنوز في كل لوحة. مربعات ×2 تحتاج مجرفتين.', src: "مصدر اللوحات والأشكال", tool: "احسب الحفرة التالية"},
+  tr: {name: "Türkçe", title: "⛏ Kış Hazine Avı 1–20", st: n => n + ". aşama", first: "Önce kaz",
+    how: '<b class="g">Altın kareden</b> başla. Sayılar hazine olasılığıdır (%); üstteki şekiller gömülü hazinelerdir.<br>Hazinelerin yeri her tahtada değişir. ×2 kareler iki kürek ister.', src: "Tahta ve hazine şekilleri", tool: "Sonraki kareyi hesapla"},
+};
+const $ = id => document.getElementById(id);
+const store = {get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }};
+let L = T[store.get("k700lang")] ? store.get("k700lang") : (navigator.language || "").startsWith("ko") ? "ko" : "en";
+const URL_ = "https://ks-toolkit.com/calculators/winter-treasure-hunt";
+
+function card(line) {
+  const [n, size, cells, pcs] = line.split("|"), [w, h] = size.split("x").map(Number), m = {};
+  let best = "";
+  for (const c of cells.split(" ")) {
+    const [, sq, two, b, p] = c.match(/^(\w\d)(\*?)(!?):(\d+)$/);
+    m[sq] = {two, b, p}; if (b) best = sq;
+  }
+  let g = "<span></span>";
+  for (let x = 0; x < w; x++) g += "<span>" + "ABCDEFGH"[x] + "</span>";
+  for (let y = 1; y <= h; y++) {
+    g += "<span>" + y + "</span>";
+    for (let x = 0; x < w; x++) {
+      const c = m["ABCDEFGH"[x] + y];
+      g += c ? '<b class="' + (c.b ? "best" : "") + '" style="background:rgba(var(--ice),' + (c.p * .0045).toFixed(2) + ')">' + c.p + (c.two ? "<small>×2</small>" : "") + "</b>" : "<span></span>";
+    }
+  }
+  const shapes = pcs.split(" ").map(p => {
+    const r = p.split("/");
+    return '<div class="pc" style="direction:ltr;grid-template-columns:repeat(' + r[0].length + ',10px)">' + r.join("").replace(/./g, f => '<i class="' + (f === "1" ? "f" : "") + '"></i>') + "</div>";
+  }).join("");
+  return '<section class="st" id="s' + n + '"><h2>' + T[L].st(n) + "<span>" + T[L].first + " <bdi>" + best + "</bdi></span></h2>" +
+    '<div class="pcs">' + shapes + '</div><div class="bd" style="max-width:' + (18 + w * 46) + "px;grid-template-columns:16px repeat(" + w + ',minmax(0,1fr))">' + g + "</div></section>";
+}
+function draw() {
+  document.documentElement.lang = L; document.documentElement.dir = L === "ar" ? "rtl" : "ltr";
+  $("tTitle").textContent = T[L].title; $("how").innerHTML = T[L].how;
+  $("nav").innerHTML = D.map((_, i) => '<a href="#s' + (i + 1) + '">' + (i + 1) + "</a>").join("");
+  $("list").innerHTML = D.map(card).join("");
+  $("src").innerHTML = T[L].src + ' <bdi>KingShot Toolkit</bdi> · <a href="' + URL_ + '" target="_blank" rel="noopener">' + T[L].tool + "</a>";
+}
+$("lang").innerHTML = Object.keys(T).map(k => '<option value="' + k + '"' + (k === L ? " selected" : "") + ">" + T[k].name + "</option>").join("");
+$("lang").onchange = e => { L = e.target.value; store.set("k700lang", L); draw(); };
+draw();
+</script>
+</body>
+</html>
