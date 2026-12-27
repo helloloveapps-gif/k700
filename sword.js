@@ -1,4 +1,8 @@
-// 성검 쟁탈 작전실 — ① 군단 명단(참전 20 · 후보 10) → ② 집결장 → 집결원 자동 배치 → ③ 단계별(초반 · 중반 · 후반) 작전 지도 → ④ 브리핑
+// 성검 쟁탈 작전실 — 🎯 내 임무 · 🎖 임무 배정 → ① 군단 명단(참전 20 · 후보 10) → ② 집결원 자동 배치 → ③ 단계별 작전 지도 → ④ 브리핑
+// 임무 배정(12-27 이박사님): 임무 자리(집결장 → 서브 → 채집 → 정찰 → 회수)는 순서가 있고 L.m 순서대로 앞에서부터 앉는다.
+//   빼면 뒤 사람이 한 칸씩 당겨지고, 넣으면 그 뒤가 한 칸씩 밀린다. 📌 고정한 사람(L.fx = {사람: "역할:번호"})은 자리를 지키고 나머지만 그 사이를 지나간다
+//   L.n = 역할별 인원. 집결장(L.ld)은 임무에서 저절로 나오고, 지도 목표(ph.t)는 사람이 아니라 집결장 번호를 따라 옮겨진다(edit)
+//   P.v 가 2 가 아닌 옛 저장(2026-10)은 쓰지 않고 시련 순 자동 초안을 보여 준다(시트의 줄은 그대로 있음)
 // 저장: 편성 설정 시트에 ally "SWORD" 줄을 쌓고, 닉네임 칸에 JSON {a: 연맹, L: [군단1, 군단2]} 을 넣는다. 연맹마다 가장 최근 것만 쓴다
 // 규칙 · 점수 출처: 게임 안 [성검 쟁탈] 규칙 설명(디시 킹샷 갤 8533 캡처), kingshotguide · kingshothandbook 공략
 (() => {
@@ -28,11 +32,11 @@
   const LC = ["#ffd43b", "#ff922b", "#74c0fc", "#b197fc", "#63e6be", "#f783ac", "#ced4da", "#a9e34b"];   // 집결장 색
   const T = {
     ko: {
-      h: "🗡 성검 쟁탈 작전실", sub: "군단 명단 → 집결장 → 집결원 자동 배치 → 단계별 작전 지도 → 브리핑. 1시간 전투 · 더 많은 [성스러운 계약 포인트]를 모은 쪽이 승리",
+      h: "🗡 성검 쟁탈 작전실", sub: "임무 배정 → 집결 배치 → 단계별 작전 지도 → 브리핑. 1시간 전투 · 더 많은 [성스러운 계약 포인트]를 모은 쪽이 승리",
       ally: "연맹", leg: "군단 {0}", rules: "📜 규칙 · 건물 브리핑 (게임 규칙 설명 기준)",
       s1: "① 참전 명단", s1d: "참전 최대 20명 + 후보 10명 · 한 사람은 한 군단에만. 매칭은 지원자 중 부대 전투력 상위 25명 기준이라, 실제로 들어올 사람만 넣으세요.",
-      auto: "⚡ 전투력 순 자동 선발", clr: "비우기", cnt: "참전 {0}/20 · 후보 {1}/10", inP: "참전", inS: "후보", inN: "—", other: "군단 {0}", absent: "KvK 불참",
-      s2: "② 집결장 · 집결원 자동 배치", s2d: "참전 명단에서 집결장을 고르면(이름을 누르기) 나머지가 TG → 전투력 순으로 집결장마다 번갈아(뱀 순서) 들어갑니다. 집결 인원수를 넘으면 개인 부대로 남습니다. 집결원 출정은 버프 OFF 기본값.",
+      auto: "⚡ 시련 순 자동", clr: "비우기", cnt: "참전 {0}/20 · 후보 {1}/10", inP: "참전", inS: "후보", inN: "—", other: "군단 {0}", absent: "KvK 불참",
+      s2: "② 집결원 자동 배치", s2d: "집결장은 위 「임무 배정」에서 정해집니다. 서브 집결장은 짝의 집결에 먼저 들어가고, 나머지가 TG → 전투력 순으로 집결장마다 번갈아(뱀 순서) 들어갑니다. 집결 인원수를 넘으면 개인 부대로 남습니다. 집결원 출정은 버프 OFF 기본값.",
       pickL: "집결장으로 쓸 사람 (참전 명단에서 누르기)", cap: "집결 인원수", own: "본인", sum: "채움 {0} / {1}", solo: "개인 부대 (점령 유지 · 수송차 줍기 · 땅굴)", none: "없음",
       s3: "③ 작전 지도", s3d: "아군 진입이 왼쪽일 때와 오른쪽일 때를 따로 짭니다(대칭 복사 후 고치면 빠릅니다). 단계를 고르고, 아래에서 집결장(또는 개인 부대)을 누른 뒤 지도의 건물이나 원하는 지점을 누르면 공격 좌표가 찍힙니다. 다시 누르면 바뀝니다.",
       ph: ["초반 · 1단계", "중반 · 2단계", "후반 · 3단계"], phd: ["성소 · 수도원 · 시계탑 · 마구간 개방", "성검 제단 · 교화의 홀 · 용병 주둔지 개방", "30분 — 땅굴 4곳 개방"],
@@ -47,11 +51,11 @@
       bTh: ["건물", "개방", "첫 점령", "지속", "효과"]
     },
     en: {
-      h: "🗡 Swordland Showdown — War Room", sub: "Legion roster → rally leaders → auto-placed joiners → phase-by-phase battle map → briefing. 1-hour battle; the side with more Relic Points wins.",
+      h: "🗡 Swordland Showdown — War Room", sub: "Missions → rallies → phase-by-phase battle map → briefing. 1-hour battle; the side with more Relic Points wins.",
       ally: "Alliance", leg: "Legion {0}", rules: "📜 Rules & building briefing (in-game rules)",
       s1: "① Legion roster", s1d: "Up to 20 combatants + 10 substitutes; one legion per person. Matchmaking uses the squad power of the top 25 registered, so register only people who will log in.",
-      auto: "⚡ Auto-pick by power", clr: "Clear", cnt: "Combatants {0}/20 · Subs {1}/10", inP: "Fight", inS: "Sub", inN: "—", other: "Legion {0}", absent: "KvK absent",
-      s2: "② Rally leaders & auto-placed joiners", s2d: "Tap names in the roster to make them rally leaders. Everyone else is dealt to the leaders in snake order (TG, then power). Anyone over capacity stays as a solo squad. Joiner march = buff-OFF size.",
+      auto: "⚡ Auto by Trial", clr: "Clear", cnt: "Combatants {0}/20 · Subs {1}/10", inP: "Fight", inS: "Sub", inN: "—", other: "Legion {0}", absent: "KvK absent",
+      s2: "② Auto-placed joiners", s2d: "Rally leaders come from Missions above. Sub-leaders join their partner first; everyone else is dealt to the leaders in snake order (TG, then power). Anyone over capacity stays as a solo squad. Joiner march = buff-OFF size.",
       pickL: "Rally leaders (tap from the roster)", cap: "Rally capacity", own: "own", sum: "Filled {0} / {1}", solo: "Solo squads (hold · carts · tunnels)", none: "none",
       s3: "③ Battle map", s3d: "Plan both cases — entering on the left and on the right (mirror, then adjust). Pick a phase, tap a leader (or solo squads) below, then tap a building or any spot on the map to set the target. Tap again to change.",
       ph: ["Early · Phase 1", "Mid · Phase 2", "Late · Phase 3"], phd: ["Sanctums · Abbeys · Bell Tower · Stables open", "Swordshrine · Hall of Reformation · Mercenary Camp open", "30 min — four Undercellars open"],
@@ -70,7 +74,7 @@
   const bn = b => LANG === "ko" ? b.ko : b.en;
   // ph = 아군 진입이 왼쪽일 때, phR = 오른쪽일 때(어느 쪽에 배치될지 모르니 둘 다 미리 짠다)
   const blankPh = () => [{t: {}, memo: ""}, {t: {}, memo: ""}, {t: {}, memo: ""}];
-  const blankLeg = () => ({m: [], s: [], ld: [], ph: blankPh(), phR: blankPh(), cel: [], celR: []});
+  const blankLeg = () => ({m: [], s: [], ld: [], fx: {}, n: RN.slice(), ph: blankPh(), phR: blankPh(), cel: [], celR: []});
   const blank = a => ({a, L: [blankLeg(), blankLeg()]});
   let SA = "", SL = 0, SP = 0, SD = 0, SEL = null, BL = "ko", MSG = "";
   const PH = (L, d) => (d == null ? SD : d) ? L.phR : L.ph, CEL = (L, d) => (d == null ? SD : d) ? L.celR : L.cel;
@@ -79,12 +83,12 @@
   const MIR = {tu1: "tu4", tu4: "tu1", tu2: "tu3", tu3: "tu2", alt: "alt", sa1: "sa2", sa2: "sa1", ab1: "ab4", ab4: "ab1", ab2: "ab3", ab3: "ab2", bel: "sta", sta: "bel", mer: "hal", hal: "mer"};
   const mirT = t => !t ? t : t.b ? {b: MIR[t.b] || t.b} : {x: 900 - t.x, y: 724 - t.y};
   const SWD = {}, SDIRTY = {};
-  const saved = a => ((CFG.sword || {})[a]) || null;
+  const saved = a => { const s = (CFG.sword || {})[a]; return s && s.P.v === 2 ? s : null; };
   const plan = a => {
-    if (!SWD[a]) { const s = saved(a); SWD[a] = s ? JSON.parse(JSON.stringify(s.P)) : blank(a); }
-    const P = SWD[a];
+    if (!SWD[a]) { const s = saved(a); SWD[a] = s ? JSON.parse(JSON.stringify(s.P)) : blank(a); if (!s && ((ROSTER[a] || {}).members || []).length) { autoLeg(a, SWD[a].L[0], new Set()); SWD[a].draft = 1; } }
+    const P = SWD[a]; P.v = 2;
     P.L = (P.L || []).slice(0, 2); while (P.L.length < 2) P.L.push(blankLeg());
-    P.L.forEach(L => { ["m", "s", "ld", "cel", "celR"].forEach(k => { if (!Array.isArray(L[k])) L[k] = []; }); ["ph", "phR"].forEach(k => { if (!Array.isArray(L[k])) L[k] = []; while (L[k].length < 3) L[k].push({t: {}, memo: ""}); L[k].forEach(p => { if (!p.t) p.t = {}; }); }); });
+    P.L.forEach(L => { ["m", "s", "ld", "cel", "celR"].forEach(k => { if (!Array.isArray(L[k])) L[k] = []; }); if (!L.fx) L.fx = {}; if (!Array.isArray(L.n) || L.n.length !== RN.length) L.n = RN.slice(); ["ph", "phR"].forEach(k => { if (!Array.isArray(L[k])) L[k] = []; while (L[k].length < 3) L[k].push({t: {}, memo: ""}); L[k].forEach(p => { if (!p.t) p.t = {}; }); }); });
     return P;
   };
   const editable = () => IS_ADMIN && typeof can === "function" && can(SA);
@@ -98,26 +102,170 @@
     return m;
   };
   let PC = {a: "", n: -1, list: []};
+  const tgOf = t => { const m = /^TG(\d+)(?:-(\d))?/.exec(t || ""); return m ? +m[1] + (+m[2] || 0) / 10 : 0; };   // TG7-2 = 7.2 (예전엔 72 로 읽어 TG8 보다 높게 쳤다)
   const people = a => {
     if (PC.a === a && PC.n === DATA.length) return PC.list;
     const nm = nameMap(), out = [], seen = new Set();
-    ((ROSTER[a] || {}).members || []).forEach(r => { const id = nm[norm(r[0])] || "", k = id || "n:" + r[0]; if (seen.has(k)) return; seen.add(k); out.push({k, id, n: r[0], p: +r[1] || 0, tg: +String(r[2] || "").replace(/[^0-9]/g, "") || 0}); });
-    DATA.filter(p => p.ally === a && !seen.has(p.id)).forEach(p => { seen.add(p.id); out.push({k: p.id, id: p.id, n: p.gname || p.name, p: p.power || (LOOKUP[p.id] || {}).p || 0, tg: 0}); });
+    ((ROSTER[a] || {}).members || []).forEach(r => { const id = nm[norm(r[0])] || "", k = id || "n:" + r[0]; if (seen.has(k)) return; seen.add(k); out.push({k, id, n: r[0], p: +r[1] || 0, tg: tgOf(r[2]), tl: r[2] || "", mt: +r[3] || (id && (LOOKUP[id] || {}).m) || 0}); });
+    DATA.filter(p => p.ally === a && !seen.has(p.id)).forEach(p => { seen.add(p.id); out.push({k: p.id, id: p.id, n: p.gname || p.name, p: p.power || (LOOKUP[p.id] || {}).p || 0, tg: 0, tl: "", mt: (LOOKUP[p.id] || {}).m || p.mystic || 0}); });
     out.forEach(q => { const d = q.id && DATA.find(x => x.id === q.id); q.d = d || null; const s = d && troops(d); if (s && !q.tg) q.tg = Math.max(s[0][0], s[1][0], s[2][0]); });
-    out.sort((x, y) => y.p - x.p);
+    out.sort((x, y) => y.mt - x.mt || y.p - x.p);
     PC = {a, n: DATA.length, list: out};
     return out;
   };
-  const who = k => people(SA).find(q => q.k === k) || {k, id: "", n: k.replace(/^n:/, ""), p: 0, tg: 0};
+  const who = k => people(SA).find(q => q.k === k) || {k, id: "", n: k.replace(/^n:/, ""), p: 0, tg: 0, tl: "", mt: 0};
   const marchK = k => { const q = who(k); return (q.id && offOf(q.id)) || DEF_MARCH; };
   const capOf = l => +l.cap || (who(l.k).id && RALLY[who(l.k).id]) || DEF_RALLY;
   const pw = p => !p ? "·" : LANG === "ko" ? (p / 1e8).toFixed(1) + "억" : Math.round(p / 1e6) + "M";
   const score = k => { const q = who(k), s = q.d && troops(q.d); return (q.tg || 0) * 1e15 + (s ? TGW(s, 0) + TGW(s, 1) + TGW(s, 2) : 0) * 1e3 + (q.p || 0) / 1e6; };
 
+  // ── 임무 ────────────────────────────────────────────────
+  const RK = ["lead", "sub", "gather", "scout", "recover"], RN = [4, 4, 4, 2, 6], RCOL = ["#ffd43b", "#ff922b", "#63e6be", "#74c0fc", "#b197fc"], DCOL = ["#ff6b6b", "#ffd43b", "#69db7c", "#4dabf7"];
+  // 집결장 순서대로 1단계 · 15분 목표(아군 진입 왼쪽 기준, 오른쪽은 대칭). 성검 리그 동선과 같다
+  const ROUTE = ["sa2", "ab2", "sa1", "bel", "ab1", "ab3"], ROUTE2 = ["alt", "hal"], TUN = ["tu1", "tu2", "tu3", "tu4"];
+  const M = {
+    ko: {
+      mine: "🎯 내 임무", pick: "이름 고르기", none: "이름을 고르면 임무가 나옵니다. 위에 내 게임 ID 를 넣으면 저절로 나옵니다.", all: "🎖 임무 배정", draft: "자동 초안(시련 순) — 아직 저장 전",
+      how: "✕ 로 빼면 뒤 사람이 한 칸씩 당겨집니다. 📌 고정한 사람은 그 자리를 지킵니다.", role: ["집결장", "서브 집결장", "채집조", "정찰조", "회수조"],
+      empty: "빈자리", pin: "고정", unpin: "고정 풀기", up: "앞으로", down: "뒤로", out: "빼기", add: "넣기", who: "넣을 사람", end: "맨 뒤", grpS: "후보", grpN: "명단에 없음", grpM: "자리 옮기기", sum: "인원 {0}명 · 자리 {1}개", over: "임무 없는 사람", more: "하는 일",
+      p1: "1단계 목표", p2: "15분", p3: "30분", part: "짝", join: "들어갈 집결", tun: "30분 땅굴", sq: "{0}조 {1}쪽", dir: ["북", "동", "남", "서"], full: "20명이 모두 고정이라 넣을 수 없습니다", bumped: "{0} → 후보로 내려감", sub: "후보입니다. 참전자가 빠지면 그 임무를 이어받습니다.", sideL: "◀ 왼쪽 시작", sideR: "오른쪽 시작 ▶", nomis: "맡은 임무 없음 — 다른 집결과 수비를 돕습니다.",
+      do: [
+        ["1군 · 2군으로 맡은 건물을 점령하고 지킨다.", "공격할 때 1군 집결은 3~5분.", "집결원에게 병사 비율 5:0:5 를 알린다.", "수비할 때 1군 · 2군 장비를 바꾼다.", "거점이 공격받으면 바로 회수조에게 알린다."],
+        ["짝 집결장의 집결에는 반드시 1군을 넣는다(병사 비율 5:0:5).", "짝이 자리를 비우면 그 건물을 1군으로 지킨다.", "나머지 행군은 다른 집결이나 수비에 쓴다.", "거점이 공격받으면 바로 회수조에게 알린다."],
+        ["땅굴이 열리기 전에는 6행군 모두 수비한다.", "30분에 맡은 땅굴로 간다 — 채집 4 · 수비 2.", "채집 중에도 수비에서 빠지지 않는다."],
+        ["1순위 집결 1 · 수비 3 · 정찰 2.", "적군 성소 · 수도원을 정찰하고 적 1군 위치를 알린다.", "빈 거점이나 빈 회수 자리가 있으면 가서 채운다."],
+        ["싸움이 붙은 거점의 맡은 방향에 자리를 잡는다.", "자기 구역에 튄 군수 물자만 줍고 바로 제자리로 온다.", "집결장이 알려 준 출발 시간에 맞춘다.", "병사가 다 죽으면 후보와 교체하고, 맡은 조와 방향을 알려 준다."]
+      ]
+    },
+    en: {
+      mine: "🎯 My mission", pick: "Pick your name", none: "Pick your name to see your mission. It appears by itself once you enter your game ID above.", all: "🎖 Missions", draft: "Automatic draft (by Mystic Trial) — not saved yet",
+      how: "✕ removes a player and everyone behind moves up one. 📌 Pinned players keep their spot.", role: ["Rally leaders", "Sub-leaders", "Gatherers", "Scouts", "Recovery"],
+      empty: "open", pin: "Pin", unpin: "Unpin", up: "Move up", down: "Move down", out: "Remove", add: "Add", who: "Player to add", end: "Last spot", grpS: "Substitutes", grpN: "Not in the roster", grpM: "Move to another spot", sum: "{0} players · {1} spots", over: "No mission", more: "What to do",
+      p1: "Phase 1 target", p2: "15 min", p3: "30 min", part: "Partner", join: "Rally to join", tun: "Tunnel at 30 min", sq: "Squad {0}, {1} side", dir: ["north", "east", "south", "west"], full: "All 20 are pinned, so nobody can be added", bumped: "{0} → moved to substitutes", sub: "You are a substitute. If a combatant drops out, take over their mission.", sideL: "◀ Left start", sideR: "Right start ▶", nomis: "No fixed mission — help other rallies and defence.",
+      do: [
+        ["Capture and hold your building with marches 1 and 2.", "Attack rallies: 3–5 minutes with march 1.", "Tell joiners to send troops 5:0:5.", "Swap gear between marches 1 and 2 when defending.", "Tell the recovery squad at once when a building is attacked."],
+        ["Always send march 1 to your partner's rally (troops 5:0:5).", "When your partner leaves, hold that building with march 1.", "Use the other marches for other rallies or defence.", "Tell the recovery squad at once when a building is attacked."],
+        ["Before the tunnels open, defend with all 6 marches.", "Go to your tunnel at 30 min — 4 gather, 2 defend.", "Keep defending while you gather."],
+        ["1 march to the main rally, 3 defend, 2 scout.", "Scout enemy sanctums and abbeys and report their march 1.", "Fill any empty building or recovery spot."],
+        ["Take your side of the building being fought over.", "Pick up only the carts in your area, then return.", "Leave at the time the rally leader calls.", "If all troops are lost, swap with a substitute and pass on your squad and side."]
+      ]
+    },
+    zh: {
+      mine: "🎯 我的任務", pick: "選擇名字", none: "選擇名字即可看到任務。在上方輸入遊戲 ID 會自動顯示。", all: "🎖 任務分配", draft: "自動草案（依神秘試煉）— 尚未儲存",
+      how: "按 ✕ 移除後，後面的人往前遞補一格。📌 固定的人保持原位。", role: ["集結隊長", "副集結隊長", "採集組", "偵察組", "回收組"],
+      empty: "空位", pin: "固定", unpin: "取消固定", up: "往前", down: "往後", out: "移除", add: "加入", who: "要加入的人", end: "最後", grpS: "替補", grpN: "不在名單", grpM: "移動位置", sum: "{0} 人 · {1} 個位置", over: "沒有任務的人", more: "工作內容",
+      p1: "第 1 階段目標", p2: "15 分", p3: "30 分", part: "搭檔", join: "要加入的集結", tun: "30 分地道", sq: "第 {0} 組 {1}側", dir: ["北", "東", "南", "西"], full: "20 人都已固定，無法加入", bumped: "{0} → 移到替補", sub: "你是替補。參戰者離開時接手他的任務。", sideL: "◀ 左側開始", sideR: "右側開始 ▶", nomis: "沒有固定任務 — 協助其他集結與防守。",
+      do: [
+        ["用第 1 · 2 軍佔領並守住負責的建築。", "進攻時第 1 軍集結 3~5 分鐘。", "告訴集結成員士兵比例 5:0:5。", "防守時更換第 1 · 2 軍裝備。", "據點被攻擊時立刻通知回收組。"],
+        ["搭檔的集結一定要派第 1 軍（士兵比例 5:0:5）。", "搭檔離開時，用第 1 軍守住那座建築。", "其餘行軍用於其他集結或防守。", "據點被攻擊時立刻通知回收組。"],
+        ["地道開放前，6 個行軍全部防守。", "30 分前往負責的地道 — 採集 4 · 防守 2。", "採集時也不可缺席防守。"],
+        ["主集結 1 · 防守 3 · 偵察 2。", "偵察敵方聖所 · 修道院，並回報敵方第 1 軍位置。", "有空的據點或回收位置就去補上。"],
+        ["在交戰據點負責的方向就位。", "只撿自己區域的軍需物資，撿完立刻回原位。", "配合集結隊長通知的出發時間。", "士兵全部陣亡時與替補交換，並告知組別與方向。"]
+      ]
+    }
+  };
+  const mt = (k, ...a) => { let x = (M[LANG] || M.en)[k]; if (typeof x === "string") a.forEach((v, i) => { x = x.split("{" + i + "}").join(v); }); return x; };
+  const slotDefs = L => [].concat(...L.n.map((n, r) => Array.from({length: n}, (_, i) => ({r, i, id: RK[r] + ":" + i}))));
+  // 임무 자리마다 앉은 사람(없으면 null). 고정한 사람 먼저, 나머지는 L.m 순서대로 빈 데를 앞에서부터
+  function seats(L) {
+    const D = slotDefs(L), A = D.map(() => null), rest = [];
+    L.m.forEach(k => { const j = L.fx[k] ? D.findIndex(d => d.id === L.fx[k]) : -1; if (j >= 0 && !A[j]) A[j] = k; else rest.push(k); });
+    A.forEach((k, j) => { if (!k && rest.length) A[j] = rest.shift(); });
+    return {D, A, over: rest};
+  }
+  const roleKs = (L, r) => { const S = seats(L); return S.A.filter((k, j) => S.D[j].r === r); };
+  const pinned = (L, k) => { const S = seats(L), j = S.A.indexOf(k); return j >= 0 && L.fx[k] === S.D[j].id; };
+  // 임무를 바꾸는 모든 일은 이것을 거친다: 집결장 목록을 다시 만들고, 지도 목표를 집결장 번호대로 새 사람에게 넘긴다
+  function edit(L, fn) {
+    const b = roleKs(L, 0); fn();
+    Object.keys(L.fx).forEach(k => { if (!L.m.includes(k)) delete L.fx[k]; });
+    const a = roleKs(L, 0), cap = {}; L.ld.forEach(l => { cap[l.k] = l.cap; });
+    L.ld = a.filter(Boolean).map(k => ({k, cap: cap[k] || 0}));
+    both(L, p => {
+      const t = {}; if (p.t.solo) t.solo = p.t.solo;
+      for (let i = 0; i < 20; i++) { const v = p.t[b[i] || "#" + i]; if (v) t[a[i] || "#" + i] = v; }
+      p.t = t;
+    });
+    SEL = null;
+  }
+  // 고정하지 않은 사람들의 순서만 바꾼다(at = 임무 자리 번호, 없으면 맨 뒤)
+  function putAt(L, k, at) {
+    const S = seats(L), fix = L.m.filter(x => pinned(L, x)), free = S.A.filter(x => x && !fix.includes(x)).concat(S.over);
+    let n = free.length;
+    if (at != null) n = S.A.slice(0, at).filter((x, j) => !(x && fix.includes(x))).length;
+    free.splice(Math.min(n, free.length), 0, k); L.m = fix.concat(free);
+  }
+  function autoLeg(a, L, used) {
+    const ppl = people(a).filter(q => !used.has(q.k) && !(q.d && q.d.absent)), keep = L.m.filter(k => L.fx[k]);
+    edit(L, () => {
+      const rest = ppl.map(q => q.k).filter(k => !keep.includes(k));
+      L.m = keep.concat(rest.splice(0, 20 - keep.length)); L.s = rest.splice(0, 10);
+    });
+    if (![].concat(L.ph, L.phR).some(p => Object.keys(p.t).length)) roleKs(L, 0).forEach((k, i) => {
+      if (!k) return;
+      if (ROUTE[i]) { L.ph[0].t[k] = {b: ROUTE[i]}; L.phR[0].t[k] = {b: MIR[ROUTE[i]] || ROUTE[i]}; }
+      if (ROUTE2[i]) { L.ph[1].t[k] = {b: ROUTE2[i]}; L.phR[1].t[k] = {b: ROUTE2[i]}; }
+    });
+  }
+  const tunOf = (i, d) => { const t = TUN[i % 4]; return {b: d ? MIR[t] : t}; };
+  // 한 사람의 임무 줄들 [[이름표, 내용], ...]
+  function missionOf(L, k, A) {
+    const S = seats(L), j = S.A.indexOf(k); if (j < 0) return null;
+    const {r, i} = S.D[j], out = [], two = f => { const x = f(0), y = f(1); return !x && !y ? "" : x === y ? x : "◀ " + (x || "·") + "  /  " + (y || "·") + " ▶"; };
+    if (r === 0) {
+      [0, 1, 2].forEach(p => { const v = two(d => tName(PH(L, d)[p].t[k])); if (v) out.push([mt("p" + (p + 1)), v]); });
+      const q = roleKs(L, 1)[i]; if (q) out.push([mt("part"), who(q).n]);
+    } else {
+      if (r === 1) { const q = roleKs(L, 0)[i]; if (q) out.push([mt("part"), (i + 1) + " " + who(q).n]); }
+      if (r === 2) out.push([mt("tun"), two(d => tName(tunOf(i, d)))]);
+      const g = A.R.findIndex(x => x.mem.some(m => m.k === k)); if (r !== 1 && g >= 0) out.push([mt("join"), (g + 1) + " " + who(A.R[g].l.k).n]);
+    }
+    return {r, i, j, out, big: r === 4 ? mt("sq", Math.floor(i / 4) + 1, mt("dir")[i % 4]) : "", name: mt("role")[r] + " " + (i + 1)};
+  }
+  function missionCard(L, k, A) {
+    if (L.s.includes(k)) return '<div class="mc"><b>' + esc(who(k).n) + '</b><p>' + esc(mt("sub")) + '</p></div>';
+    const m = missionOf(L, k, A); if (!m) return '<div class="mc"><b>' + esc(who(k).n) + '</b><p>' + esc(mt("nomis")) + '</p></div>';
+    const c = m.r === 4 ? DCOL[m.i % 4] : RCOL[m.r];
+    return '<div class="mc" style="border-color:' + c + '"><b style="color:' + c + '">' + esc(who(k).n) + ' — ' + esc(m.name) + '</b>' + (m.big ? '<div class="big" style="background:' + c + '">' + esc(m.big) + '</div>' : '') +
+      '<dl>' + m.out.map(x => '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>').join("") + '</dl><ul>' + mt("do")[m.r].map(x => '<li>' + esc(x) + '</li>').join("") + '</ul></div>';
+  }
+  let MYPICK = "";
+  function mineHtml(L, A) {
+    const all = L.m.concat(L.s), mid = typeof myId === "function" ? myId() : "", au = all.find(k => mid && (k === mid || who(k).id === mid)), k = all.includes(MYPICK) ? MYPICK : au || "";
+    return '<div class="sw"><h2>' + mt("mine") + '</h2><select id="swMe" class="sl"><option value="">' + esc(mt("pick")) + '</option>' + all.map(x => '<option value="' + esc(x) + '"' + (x === k ? ' selected' : '') + '>' + esc(who(x).n) + '</option>').join("") + '</select>' + (k ? missionCard(L, k, A) : '<div class="d" style="margin:8px 0 0">' + esc(mt("none")) + '</div>') + '</div>';
+  }
+  function boardHtml(P, L, A, E, inO) {
+    const S = seats(L), fx = new Set(L.m.filter(k => pinned(L, k)));
+    let h = '<div class="sw"><h2>' + mt("all") + ' <span class="tag">' + mt("sum", L.m.length, S.D.length) + '</span></h2>' + (P.draft && SL === 0 && L.m.length ? '<div class="warn">' + esc(mt("draft")) + '</div>' : '');
+    if (E) {
+      const op = q => '<option value="' + esc(q.k) + '">' + esc(q.n) + (q.mt ? ' · ' + fmt(q.mt) : '') + '</option>', ppl = people(SA).filter(q => !inO.has(q.k)), g = (t, f) => { const x = ppl.filter(f); return x.length ? '<optgroup label="' + esc(t) + '">' + x.map(op).join("") + '</optgroup>' : ''; };
+      h += '<div class="d">' + esc(mt("how")) + '</div><div class="add"><select id="swWho" class="sl"><option value="">' + esc(mt("who")) + '</option>' + g(mt("grpS"), q => L.s.includes(q.k)) + g(mt("grpN"), q => !L.s.includes(q.k) && !L.m.includes(q.k)) + g(mt("grpM"), q => L.m.includes(q.k) && !fx.has(q.k)) + '</select>' +
+        '<select id="swAt" class="sl"><option value="">' + esc(mt("end")) + '</option>' + S.D.map((d, j) => fx.has(S.A[j]) ? '' : '<option value="' + j + '">' + esc(mt("role")[d.r] + " " + (d.i + 1)) + '</option>').join("") + '</select><button class="primary" id="swAdd">＋ ' + mt("add") + '</button></div>';
+    }
+    if (MNOTE) h += '<div class="warn" role="status">' + esc(MNOTE) + '</div>';
+    RK.forEach((_, r) => {
+      if (!E && !S.A.some((k, j) => S.D[j].r === r && k)) return;
+      h += '<div class="rc" style="border-color:' + RCOL[r] + '66"><div class="hd"><span style="color:' + RCOL[r] + '">' + esc(mt("role")[r]) + '</span><span class="sp"></span>' + (E ? '<button class="ib" data-rn="' + r + ':-1" aria-label="' + esc(mt("role")[r]) + ' −">−</button><b>' + L.n[r] + '</b><button class="ib" data-rn="' + r + ':1" aria-label="' + esc(mt("role")[r]) + ' +">＋</button>' : '<b>' + L.n[r] + '</b>') + '</div>';
+      S.D.forEach((d, j) => {
+        if (d.r !== r) return;
+        const k = S.A[j]; if (!k) { if (E) h += '<div class="mr"><i style="background:' + RCOL[r] + '">' + (d.i + 1) + '</i><span class="nm d" style="margin:0">' + esc(mt("empty")) + '</span></div>'; return; }
+        const m = missionOf(L, k, A), px = fx.has(k), q = who(k), sub = (m.big ? [m.big] : []).concat(m.out.filter((x, n) => r === 4 || n < 2).map(x => x[0] === mt("part") ? "↔ " + x[1] : r === 0 || r === 2 ? x[1] : x[0] + " " + x[1])).join(" · ");
+        h += '<div class="mr' + (px ? ' px' : '') + '"><i style="background:' + (r === 4 ? DCOL[d.i % 4] : RCOL[r]) + '">' + (d.i + 1) + '</i><span class="nm"><b>' + (px ? '📌 ' : '') + esc(q.n) + '</b>' + (q.mt ? ' <small>' + fmt(q.mt) + '</small>' : '') + '<br><small>' + esc(sub) + '</small></span>' +
+          (E ? '<span class="bs"><button class="ib' + (px ? ' on' : '') + '" data-pin="' + esc(k) + '" aria-pressed="' + px + '" title="' + mt(px ? "unpin" : "pin") + '" aria-label="' + esc(mt(px ? "unpin" : "pin") + " " + q.n) + '">📌</button><button class="ib" data-mv="-1" data-k="' + esc(k) + '"' + (px ? ' disabled' : '') + ' aria-label="' + esc(mt("up") + " " + q.n) + '">▲</button><button class="ib" data-mv="1" data-k="' + esc(k) + '"' + (px ? ' disabled' : '') + ' aria-label="' + esc(mt("down") + " " + q.n) + '">▼</button><button class="ib x" data-out="' + esc(k) + '" aria-label="' + esc(mt("out") + " " + q.n) + '">✕</button></span>' : '') + '</div>';
+      });
+      h += '<details class="rl"><summary>' + mt("more") + '</summary><ul>' + mt("do")[r].map(x => '<li>' + esc(x) + '</li>').join("") + '</ul></details></div>';
+    });
+    if (S.over.length) h += '<div class="rc"><div class="hd">' + esc(mt("over")) + '</div><div class="ml">' + S.over.map(k => '<span>' + esc(who(k).n) + (E ? ' <button class="ib x" data-out="' + esc(k) + '" aria-label="' + esc(mt("out") + " " + who(k).n) + '">✕</button>' : '') + '</span>').join("") + '</div></div>';
+    return h + '</div>';
+  }
+  let MNOTE = "";
+
   // 집결원 자동 배치: TG → 전투력 순으로 뱀 순서(1→N, N→1)로 나눠 준다. 집결 인원수를 넘으면 개인 부대
   function assign(L) {
     const R = L.ld.filter(l => L.m.includes(l.k)).map((l, i) => { const cap = capOf(l), own = Math.min(marchK(l.k), cap); return {l, i, cap, own, mem: [], sum: own}; });
-    const lk = new Set(R.map(r => r.l.k)), pool = L.m.filter(k => !lk.has(k)).sort((x, y) => score(y) - score(x)), solo = [];
+    const lk = new Set(R.map(r => r.l.k)), ld = roleKs(L, 0), PRE = new Set();
+    roleKs(L, 1).forEach((k, i) => { const r = k && R.find(x => x.l.k === ld[i]), v = k && marchK(k); if (r && r.sum + v <= r.cap) { r.mem.push({k, v}); r.sum += v; PRE.add(k); } });
+    const pool = L.m.filter(k => !lk.has(k) && !PRE.has(k)).sort((x, y) => score(y) - score(x)), solo = [];
     let pos = 0, dir = 1;
     pool.forEach(k => {
       const v = marchK(k);
@@ -189,6 +337,16 @@
 #vSword .call b{display:block;color:#c2410c;font-size:12px}
 #vSword .call.on{opacity:1;transform:none}
 #vSword .call.out{transition-duration:.14s;opacity:0;transform:translateY(-6px)}
+#vSword .sl{min-height:40px;max-width:100%;background:#16241a;color:#e9f2e4;border:1px solid #3a5641;border-radius:8px;padding:0 10px;font-size:14px}
+#vSword .add{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px} #vSword .add select{flex:1 1 130px;min-width:0} #vSword .add button{min-height:40px}
+#vSword .mr{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #1d2d22;font-size:13.5px;line-height:1.4} #vSword .hd+.mr{border-top:none}
+#vSword .mr.px{background:rgba(201,162,39,.12);margin:0 -10px;padding:6px 10px}
+#vSword .mr>i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:12.5px;color:#1b1208}
+#vSword .mr .nm{flex:1;min-width:0;overflow-wrap:anywhere} #vSword .mr small{color:#9fb59a;font-size:12px}
+#vSword .bs{display:flex;gap:4px;flex:none} #vSword .ib{min-width:34px;min-height:36px;padding:0;border-radius:8px;border:1px solid #3a5641;background:#132017;color:#cfe0c8;font-size:13px}
+#vSword .ib:disabled{opacity:.3} #vSword .ib.on{background:#c9a227;border-color:#c9a227} #vSword .ib.x{color:#ffa8a8}
+#vSword .mc,.mcRole .mc{border:1px solid #3a5641;border-radius:10px;padding:12px;margin-top:10px;background:#122017;color:#e9f2e4} .mc .big{margin:8px 0;padding:8px 12px;border-radius:8px;color:#1b1208;font-size:20px;font-weight:900;text-align:center}
+.mc dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0;font-size:14px} .mc dt{color:#9fb59a} .mc dd{margin:0;font-weight:700;overflow-wrap:anywhere} .mc ul{margin:8px 0 0;padding-inline-start:18px;font-size:13px;line-height:1.6}
 #vSword .phd{font-size:12px;color:#ffc078;margin:4px 0 8px}
 `;
   function ensureCss() { if (!document.getElementById("swCss")) { const s = document.createElement("style"); s.id = "swCss"; s.textContent = css; document.head.appendChild(s); } }
@@ -258,8 +416,8 @@
     });
     // 공격 좌표: 아군 진입 지점에서 목표까지 화살표 + 번호
     const stack = {};
-    const tgt = (k, n, color) => {
-      const t = ph.t[k];
+    const tgt = (k, n, color, fixed) => {
+      const t = fixed || ph.t[k];
       if (!t) return;
       const b = t.b && B.find(x => x.id === t.b), x = b ? b.x : +t.x, y = b ? b.y : +t.y;
       if (!isFinite(x) || !isFinite(y)) return;
@@ -273,7 +431,7 @@
       const bx = x + 30 + (j - 1) * 30, by = y - 34;
       s += '<circle cx="' + bx + '" cy="' + by + '" r="15" fill="' + color + '" stroke="#1b1208" stroke-width="3"/><text x="' + bx + '" y="' + (by + 6.5) + '" text-anchor="middle" font-size="18" font-weight="900" fill="#1b1208">' + n + '</text>';
     };
-    if (!PLAY.on) { lead.forEach((k, i) => tgt(k, i + 1, LC[i % LC.length])); tgt("solo", "S", "#dee2e6"); }
+    if (!PLAY.on) { lead.forEach((k, i) => tgt(k, i + 1, LC[i % LC.length])); tgt("solo", "S", "#dee2e6"); if (SP === 2) roleKs(L, 2).forEach((k, i) => { if (k) tgt(k, "⛏" + (i + 1), RCOL[2], tunOf(i, SD)); }); }
     return s + '<g id="swOv"></g></svg>';
   }
 
@@ -283,6 +441,7 @@
     try {
       const nm = k => who(k).n;
       let out = st("brief", SA, SL + 1) + "\n";
+      RK.forEach((_, r) => { const ks = roleKs(L, r).map((k, i) => k ? (i + 1) + " " + nm(k) + (r === 2 ? " (" + tName(tunOf(i, 0)) + ")" : r === 4 ? " (" + mt("sq", Math.floor(i / 4) + 1, mt("dir")[i % 4]) + ")" : r === 1 && roleKs(L, 0)[i] ? " ↔ " + nm(roleKs(L, 0)[i]) : "") : "").filter(Boolean); if (ks.length) out += "\n[" + mt("role")[r] + "]\n" + ks.join("\n") + "\n"; });
       [0, 1].forEach(d => {
       out += "\n■■ " + st(d ? "sideR" : "sideL") + " ■■\n";
       [0, 1, 2].forEach(p => {
@@ -290,7 +449,7 @@
         A.R.forEach((r, i) => { const t = ph.t[r.l.k]; lines.push("①②③④⑤⑥⑦⑧".charAt(i) + " " + nm(r.l.k) + (t ? " → " + tName(t) : "") + "  (" + st("bMem", r.mem.length) + (r.mem.length ? ": " + r.mem.map(m => nm(m.k)).join(", ") : "") + ")"); });
         const ts = ph.t.solo;
         if (A.solo.length || ts) lines.push("Ⓢ " + st("bSolo") + (ts ? " → " + tName(ts) : "") + (A.solo.length ? ": " + A.solo.map(nm).join(", ") : ""));
-        if (p > 0 && !Object.keys(ph.t).length && !ph.memo) { out += "\n━ " + st("ph")[p] + " ━\n" + (lang === "ko" ? "↳ 앞 단계 그대로" : "↳ same as before") + "\n"; return; }
+        if (p > 0 && !Object.keys(ph.t).some(k => k[0] !== "#") && !ph.memo) { out += "\n━ " + st("ph")[p] + " ━\n" + (lang === "ko" ? "↳ 앞 단계 그대로" : "↳ same as before") + "\n"; return; }
         if (!lines.length && !ph.memo) return;
         out += "\n━ " + st("ph")[p] + " — " + st("phd")[p] + " ━\n" + lines.join("\n") + (ph.memo ? "\n📝 " + ph.memo : "") + "\n";
       });
@@ -311,10 +470,11 @@
     const US = SD ? RED : BLUE, home = [US[0] + (SD ? -40 : 40), US[1]];
     const G = A.R.map((r, i) => ({k: r.l.k, n: i + 1, c: LC[i % LC.length], mem: r.mem.map(m => m.k)}));
     if ([0, 1, 2].some(p => PH(L)[p].t.solo)) G.push({k: "solo", n: "S", c: "#dee2e6", mem: A.solo});
+    roleKs(L, 2).forEach((k, i) => { if (k) G.push({k, n: "⛏" + (i + 1), c: RCOL[2], mem: [], t3: tunOf(i, SD)}); });
     G.forEach(g => {
       let cur = home, prev = null; g.seg = []; g.home = home;
       [0, 1, 2].forEach(p => {
-        const t = PH(L)[p].t[g.k]; if (!t) return;
+        const t = g.t3 ? (p === 2 ? g.t3 : null) : PH(L)[p].t[g.k]; if (!t) return;
         const key = t.b || (Math.round(t.x) + "," + Math.round(t.y)); if (key === prev) return;
         const b = t.b && B.find(x => x.id === t.b), to = b ? [b.x, b.y] : [+t.x, +t.y];
         const dx = to[0] - cur[0], dy = to[1] - cur[1], len = Math.hypot(dx, dy) || 1, bend = Math.min(60, len * .25);
@@ -353,7 +513,7 @@
   function playFrame() {
     const V = $("vSword"), ov = $("swOv"); if (!ov) return;
     const P = plan(SA), L = P.L[SL], A = assign(L), t = PLAY.t, {G, hold} = playGroups(L, A);
-    const meId = typeof myId === "function" ? myId() : "", mine = G.find(g => meId && (g.k === meId || g.mem.includes(meId)));
+    const meId = typeof myId === "function" ? myId() : "", mine = meId && (G.find(g => g.t3 && g.k === meId && t >= PT[2]) || G.find(g => !g.t3 && (g.k === meId || g.mem.includes(meId))));
     const pi = PT.filter(m => m <= t).length - 1;
     // 단계에 따라 건물 열림
     V.querySelectorAll("#swMap g.bd").forEach(e => { const b = B.find(x => x.id === e.dataset.b); if (b) e.setAttribute("opacity", (PT[b.ph - 1] || 0) <= t ? 1 : .4); });
@@ -410,19 +570,19 @@
     const inO = new Set(O.m.concat(O.s));
     let h = '<div class="sw"><h2>' + st("h") + '</h2><div class="d">' + esc(st("sub")) + '</div><div class="swtop"><select id="swAlly">' + ALLIES.map(a => '<option' + (a === SA ? ' selected' : '') + '>' + esc(a) + '</option>').join("") + '</select><div class="tabs" id="swLeg">' + [0, 1].map(i => '<button data-leg="' + i + '"' + (i === SL ? ' class="on"' : '') + '>' + st("leg", i + 1) + '</button>').join("") + '</div></div>' +
       '<div class="d" style="margin:8px 0 0">' + (sv ? esc(st("at", sv.at, sv.by || "")) : st("noSave")) + (SDIRTY[SA] ? ' · <span class="warn">' + st("dirty") + '</span>' : '') + (E ? '' : '<br>' + st("view")) + '</div>' + rulesHtml() + '</div>';
+    h += mineHtml(L, A) + boardHtml(P, L, A, E, inO);
     // ① 명단
     h += '<div class="sw"><h2>' + st("s1") + ' <span class="tag">' + st("cnt", L.m.length, L.s.length) + '</span></h2><div class="d">' + esc(st("s1d")) + '</div>' +
       (E ? '<div class="sv" style="margin-bottom:8px"><button class="primary" id="swAuto">' + st("auto") + '</button><button id="swClr">' + st("clr") + '</button></div>' : '') + '<div class="ros">';
     const rowOf = q => {
       const isP = L.m.includes(q.k), isS = L.s.includes(q.k), oth = inO.has(q.k);
       if (oth || (!E && !isP && !isS)) return '';   // 다른 군단에 들어간 사람은 이 군단 명단에 안 보인다
-      return '<div class="rr' + (isP ? ' p' : isS ? ' s' : '') + '"><span class="nm">' + esc(q.n) + (q.d && q.d.absent ? ' <span class="tag">' + st("absent") + '</span>' : '') + '</span><span class="pw">' + (q.tg ? 'TG' + q.tg + ' · ' : '') + pw(q.p) + '</span>' +
+      return '<div class="rr' + (isP ? ' p' : isS ? ' s' : '') + '"><span class="nm">' + esc(q.n) + (q.d && q.d.absent ? ' <span class="tag">' + st("absent") + '</span>' : '') + '</span><span class="pw">' + (q.tl || (q.tg ? 'TG' + q.tg : '') ? (q.tl || 'TG' + q.tg) + ' · ' : '') + (q.mt ? '<b style="color:#ffd8a8">' + fmt(q.mt) + '</b> · ' : '') + pw(q.p) + '</span>' +
         (oth ? '<span class="tag">' + st("other", 2 - SL) + '</span>' : E ? '<span class="seg" data-k="' + esc(q.k) + '"><button class="p' + (isP ? ' on' : '') + '" data-st="p">' + st("inP") + '</button><button class="s' + (isS ? ' on' : '') + '" data-st="s">' + st("inS") + '</button><button class="n' + (!isP && !isS ? ' on' : '') + '" data-st="n">' + st("inN") + '</button></span>' : '<span class="tag">' + (isP ? st("inP") : st("inS")) + '</span>') + '</div>';
     };
     h += ppl.map(rowOf).join("") + '</div></div>';
     // ② 집결장 · 배치
     h += '<div class="sw"><h2>' + st("s2") + '</h2><div class="d">' + esc(st("s2d")) + '</div>';
-    if (E) h += '<div class="d" style="margin:0">' + st("pickL") + '</div><div class="chips">' + L.m.map(k => { const i = L.ld.findIndex(l => l.k === k); return '<button class="chip' + (i >= 0 ? ' on' : '') + '" data-ld="' + esc(k) + '">' + (i >= 0 ? '<i style="background:' + LC[i % LC.length] + '">' + (i + 1) + '</i>' : '') + esc(who(k).n) + '</button>'; }).join("") + '</div>';
     A.R.forEach((r, i) => {
       h += '<div class="rc"><div class="hd"><span class="chip" style="min-height:26px"><i style="background:' + LC[i % LC.length] + '">' + (i + 1) + '</i>★ ' + esc(who(r.l.k).n) + '</span><span class="sp"></span><small>' + st("cap") + '</small>' + (E ? '<input data-cap="' + esc(r.l.k) + '" inputmode="numeric" value="' + r.cap + '">' : '<b>' + fmt(r.cap) + '</b>') + '</div>' +
         '<div class="bar"><b style="width:' + Math.min(100, Math.round(r.sum / r.cap * 100)) + '%"></b></div><div class="d" style="margin:0 0 4px">' + st("sum", fmt(r.sum), fmt(r.cap)) + ' · ' + st("own") + ' ' + fmt(r.own) + '</div>' +
@@ -441,7 +601,7 @@
       '<div class="d" style="margin:4px 0 0">' + esc(st("playD")) + '</div><div class="val">' + st("val", fmt(tb.reduce((t, b) => t + b.f, 0)), fmt(tb.reduce((t, b) => t + b.m, 0))) + '</div>' +
       (E ? '<textarea id="swMemo" placeholder="' + esc(st("memo")) + '">' + esc(ph.memo || "") + '</textarea>' : (ph.memo ? '<pre>📝 ' + esc(ph.memo) + '</pre>' : '')) + '</div>';
     // ④ 브리핑
-    h += '<div class="sw"><h2>' + st("s4") + '</h2><div class="tabs" id="swBl">' + [["ko", "한국어"], ["en", "English"]].map(x => '<button data-bl="' + x[0] + '"' + (BL === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>').join("") + '</div><pre id="swBrief">' + esc(briefText(L, A, BL)) + '</pre><button id="swCopy">' + st("copy") + '</button></div>';
+    h += '<div class="sw"><h2>' + st("s4") + '</h2><div class="tabs" id="swBl">' + [["ko", "한국어"], ["zh", "繁體中文"], ["en", "English"]].map(x => '<button data-bl="' + x[0] + '"' + (BL === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>').join("") + '</div><pre id="swBrief">' + esc(briefText(L, A, BL)) + '</pre><button id="swCopy">' + st("copy") + '</button></div>';
     if (E) h += '<div class="sw"><div class="sv">' + passMe("swPass") + '<button class="primary" id="swSave">' + st("save") + '</button><span id="swMsg" class="warn">' + esc(MSG) + '</span></div></div>';
     V.innerHTML = h;
     if (PLAY.on) { PLAY.pi = -1; playFrame(); }
@@ -455,7 +615,7 @@
   function onClick(e) {
     const V = $("vSword"), el = e.target;
     const btn = el.closest("button");
-    const P = plan(SA), L = P.L[SL];
+    const P = plan(SA), L = P.L[SL]; if (btn) MNOTE = "";
     if (el.closest("#swMap")) {
       if (PLAY.on || !editable() || !SEL) return;
       const [x, y] = svgPt(e), ph = PH(L)[SP], CL = CEL(L);
@@ -483,25 +643,36 @@
     const seg = btn.closest(".seg");
     if (seg) {
       const k = seg.dataset.k, s = btn.dataset.st;
-      L.m = L.m.filter(x => x !== k); L.s = L.s.filter(x => x !== k);
-      if (s === "p") { if (L.m.length >= 20) { MSG = st("cnt", 20, L.s.length); render(); return; } L.m.push(k); }
-      if (s === "s") { if (L.s.length >= 10) { MSG = st("cnt", L.m.length, 10); render(); return; } L.s.push(k); }
-      if (s !== "p") { L.ld = L.ld.filter(l => l.k !== k); both(L, p => { delete p.t[k]; }); }
+      if (s === "p" ? L.m.includes(k) || L.m.length >= 20 : s === "s" && (L.s.includes(k) || L.s.length >= 10)) return;
+      edit(L, () => { L.m = L.m.filter(x => x !== k); L.s = L.s.filter(x => x !== k); if (s === "p") putAt(L, k); if (s === "s") L.s.push(k); });
       touch(); render(); return;
     }
     if (btn.id === "swAuto" || btn.id === "swClr") {
       const O = P.L[1 - SL], used = new Set(O.m.concat(O.s));
-      L.m = []; L.s = []; L.ld = []; both(L, p => { p.t = {}; });
-      if (btn.id === "swAuto") {
-        const free = people(SA).filter(q => !used.has(q.k) && !(q.d && q.d.absent));
-        L.m = free.slice(0, 20).map(q => q.k); L.s = free.slice(20, 30).map(q => q.k);
-      }
+      if (btn.id === "swAuto") autoLeg(SA, L, used); else { L.m = []; L.s = []; L.ld = []; L.fx = {}; both(L, p => { p.t = {}; }); }
       touch(); render(); return;
     }
-    if (btn.dataset.ld) {
-      const k = btn.dataset.ld, i = L.ld.findIndex(l => l.k === k);
-      if (i >= 0) { L.ld.splice(i, 1); both(L, p => { delete p.t[k]; }); } else if (L.ld.length < 8) L.ld.push({k, cap: 0});
+    if (btn.dataset.pin) { const k = btn.dataset.pin; if (pinned(L, k)) edit(L, () => { const S = seats(L), j = S.A.indexOf(k); delete L.fx[k]; L.m = L.m.filter(x => x !== k); putAt(L, k, j); }); else { const S = seats(L), j = S.A.indexOf(k); if (j >= 0) edit(L, () => { L.m = S.A.filter(Boolean).concat(S.over); L.fx[k] = S.D[j].id; }); } touch(); render(); return; }
+    if (btn.dataset.mv) {
+      const S = seats(L), fx = new Set(L.m.filter(k => pinned(L, k))), free = S.A.filter(k => k && !fx.has(k)).concat(S.over), i = free.indexOf(btn.dataset.k), j = i + +btn.dataset.mv;
+      if (i < 0 || j < 0 || j >= free.length) return;
+      edit(L, () => { [free[i], free[j]] = [free[j], free[i]]; L.m = [...fx].concat(free); });
       touch(); render(); return;
+    }
+    if (btn.dataset.out) { const k = btn.dataset.out; edit(L, () => { const S = seats(L); L.m = S.A.filter(Boolean).concat(S.over).filter(x => x !== k); }); touch(); render(); return; }
+    if (btn.id === "swAdd") {
+      const k = $("swWho").value, at = $("swAt").value; if (!k) { $("swWho").focus(); return; }
+      if (!L.m.includes(k) && L.m.length >= 20 && L.m.every(x => pinned(L, x))) { MNOTE = mt("full"); render(); return; }
+      edit(L, () => {
+        L.s = L.s.filter(x => x !== k); L.m = L.m.filter(x => x !== k); putAt(L, k, at === "" ? null : +at);
+        if (L.m.length > 20) { const S = seats(L), last = S.A.concat(S.over).filter(x => x && x !== k && !pinned(L, x)).pop(); L.m = L.m.filter(x => x !== last); L.s.unshift(last); L.s.length = Math.min(L.s.length, 10); MNOTE = mt("bumped", who(last).n); }
+      });
+      touch(); const n = MNOTE; render(); MNOTE = n; return;
+    }
+    if (btn.dataset.rn) {
+      const [r, d] = btn.dataset.rn.split(":").map(Number), n = L.n[r] + d;
+      if (n < 0 || (d > 0 && L.n.reduce((x, y) => x + y, 0) >= 20) || (r === 0 && n > 8)) return;
+      edit(L, () => { L.n[r] = n; }); touch(); render(); return;
     }
     if (btn.dataset.sel) { SEL = SEL === btn.dataset.sel ? null : btn.dataset.sel; render(); return; }
     if (btn.id === "swDel") { if (SEL && SEL !== "cel") { delete PH(L)[SP].t[SEL]; touch(); } render(); return; }
@@ -517,6 +688,7 @@
   function onChange(e) {
     const el = e.target, P = plan(SA), L = P.L[SL];
     if (el.id === "swAlly") { SA = el.value; SEL = null; MSG = ""; render(); return; }
+    if (el.id === "swMe") { MYPICK = el.value; render(); return; }
     if (!editable()) return;
     if (el.dataset.cap) { const l = L.ld.find(x => x.k === el.dataset.cap); if (l) { l.cap = +String(el.value).replace(/[^0-9]/g, "") || 0; touch(); render(); } return; }
     if (el.id === "swMemo") { PH(L)[SP].memo = el.value.slice(0, 1500); touch(); const b = $("swBrief"); if (b) b.textContent = briefText(L, assign(L), BL); }
@@ -530,7 +702,7 @@
     SAVING = true; savBusy(true, LANG);
     try {
       const P = plan(a), stamp = Date.now(), at = new Date().toLocaleString("sv-SE").slice(0, 16);
-      P.a = a;
+      P.a = a; P.v = 2; delete P.draft;
       const body = new URLSearchParams();
       body.append(CF.batch, String(stamp)); body.append(CF.at, at); body.append(CF.by, ok.who.n || savedBy()); body.append(CF.ally, "SWORD");
       body.append(CF.lname, JSON.stringify(P)); body.append(CF.admin, ok.who.h);
@@ -554,26 +726,11 @@
     const keep = SA, nmOf = (LOOKUP[id] || {}).n || ((DATA.find(x => x.id === id) || {}).gname || (DATA.find(x => x.id === id) || {}).name || "");
     try {
       for (const a of ALLIES) {
-        const sv = saved(a);
-        if (!sv) continue;
-        SA = a;
-        const ks = people(a).filter(q => q.id === id || (nmOf && norm(q.n) === norm(nmOf))).map(q => q.k).concat([id]);
+        SA = a; ensureCss();
+        const P = plan(a), ks = people(a).filter(q => q.id === id || (nmOf && norm(q.n) === norm(nmOf))).map(q => q.k).concat([id]);
         for (let li = 0; li < 2; li++) {
-          const L = JSON.parse(JSON.stringify(sv.P.L[li] || blankLeg()));
-          ["ph", "phR"].forEach(k => { if (!Array.isArray(L[k])) L[k] = blankPh(); });
-          const k = ks.find(x => (L.m || []).includes(x) || (L.s || []).includes(x));
-          if (!k) continue;
-          let h = '<div class="msg" style="font-weight:800">' + esc(a) + ' · ' + st("leg", li + 1) + ' · ' + ((L.s || []).includes(k) ? st("inS") : st("inP")) + '</div>';
-          if ((L.s || []).includes(k)) return h + '<div class="msg">' + st("roleSub") + '</div>';
-          const A = assign(L), ri = A.R.findIndex(r => r.l.k === k), rj = A.R.findIndex(r => r.mem.some(m => m.k === k));
-          const grp = ri >= 0 ? ri : rj, gk = grp >= 0 ? A.R[grp].l.k : "solo";
-          h += '<div class="msg">' + (ri >= 0 ? '★ ' + st("roleLead", ri + 1) + '<br><small>' + st("bMem", A.R[ri].mem.length) + ': ' + esc(A.R[ri].mem.map(m => who(m.k).n).join(", ")) + '</small>' : rj >= 0 ? st("roleJoin", rj + 1, esc(who(A.R[rj].l.k).n)) : st("roleSolo")) + '</div>';
-          [0, 1].forEach(d => {
-            h += '<div style="margin-top:8px;font-weight:800">' + st(d ? "sideR" : "sideL") + '</div>';
-            let last = null;
-            [0, 1, 2].forEach(p => { const ph = PH(L, d)[p], t = ph.t[gk] || last; last = t; h += '<div class="sub" style="margin:2px 0">' + st("ph")[p] + ': <b>' + (t ? esc(tName(t)) : '·') + '</b>' + (ph.memo ? '<br>📝 ' + esc(ph.memo) : '') + '</div>'; });
-          });
-          return h;
+          const L = P.L[li], k = ks.find(x => L.m.includes(x) || L.s.includes(x));
+          if (k) return '<div class="msg" style="font-weight:800">' + esc(a) + ' · ' + st("leg", li + 1) + (P.draft ? '<br><small>' + esc(mt("draft")) + '</small>' : '') + '</div><div class="mcRole">' + missionCard(L, k, assign(L)) + '</div>';
         }
       }
       return '<div class="msg">' + st("roleNone") + '</div>';
